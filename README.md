@@ -20,7 +20,7 @@ npm run check                            # tutti i controlli e i test
 | Muoversi | WASD o frecce | trascina a sinistra |
 | Sparare | automatico, oppure mouse premuto | automatico, oppure trascina a destra |
 | Abilità | spazio | pulsante tondo |
-| Cambiare personaggio | C, oppure 1, 2, ... | ritratto in alto a sinistra |
+| Cambiare personaggio | C, oppure da 1 a 8 | ritratto in alto a sinistra |
 | Pausa | Esc o P | pulsante in alto a destra |
 
 ## Com'è fatto

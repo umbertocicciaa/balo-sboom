@@ -6,7 +6,7 @@ import type { World } from '../../domain/model/world';
 import { Camera } from './camera';
 import { Effects } from './effects';
 import type { Bitmap } from './sprite-cache';
-import { obstacleById, SpriteCache } from './sprite-cache';
+import { obstacleById, spriteById, SpriteCache } from './sprite-cache';
 import type { Ctx } from './sprites/sprite';
 import { INK, line } from './sprites/sprite';
 import type { Theme } from './themes';
@@ -148,7 +148,9 @@ export class CanvasRenderer implements RendererPort {
       if (!this.isVisible(x, y, 30)) continue;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(Math.atan2(p.vy, p.vx));
+      const { motion } = spriteById(p.definition.sprite);
+      if (motion === 'spin') ctx.rotate(time * 11 * (p.vx < 0 ? -1 : 1));
+      else if (motion !== 'upright') ctx.rotate(Math.atan2(p.vy, p.vx));
       this.blit(this.cache.get(p.definition.sprite, time * 4), 0, 0);
       ctx.restore();
     }

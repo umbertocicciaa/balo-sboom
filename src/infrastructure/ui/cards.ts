@@ -4,8 +4,14 @@ import { themes } from '../render/themes';
 import { el } from './dom';
 
 export function characterCard(character: CharacterDefinition, onSelect: () => void): HTMLButtonElement {
-  const { ability } = character;
-  return card(character.id, onSelect, portrait(character.sprite), character.name, character.description, `${ability.icon} ${ability.name}: ${ability.description}`);
+  const button = card(character.id, onSelect, portrait(character.sprite, 64), character.name, character.ammoName);
+  button.classList.add('tile');
+  return button;
+}
+
+/** Descrizione estesa del personaggio scelto, sotto alla griglia. */
+export function characterDetails({ name, description, ability }: CharacterDefinition): Node[] {
+  return [el('p', '', `${name}. ${description}`), el('p', '', `${ability.icon} ${ability.name}: ${ability.description}`)];
 }
 
 export function mapCard(map: MapDefinition, onSelect: () => void): HTMLButtonElement {

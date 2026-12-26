@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { coneBlast } from '../../src/domain/abilities/cone-blast';
 import { radialBurst } from '../../src/domain/abilities/radial-burst';
+import { selfBuff } from '../../src/domain/abilities/self-buff';
 import { zigzag } from '../../src/domain/behaviors/zigzag';
 import { knockback } from '../../src/domain/hit-effects/knockback';
 import { slow } from '../../src/domain/hit-effects/slow';
@@ -98,6 +99,18 @@ describe('abilità riutilizzabili', () => {
     const sum = w.projectiles.active.reduce((s, p) => ({ x: s.x + p.vx, y: s.y + p.vy }), { x: 0, y: 0 });
     expect(w.projectiles.active).toHaveLength(8);
     expect(Math.hypot(sum.x, sum.y)).toBeCloseTo(0);
+  });
+  it('il potenziamento personale agisce subito e compare fra quelli attivi', () => {
+    const w = world();
+    selfBuff({ id: 'b', name: 'B', icon: '', duration: 5, modifiers: { fireRate: 2 } })(w);
+    expect(w.player.modifiers.fireRate).toBe(2);
+    expect(w.player.powerUps).toMatchObject([{ remaining: 5 }]);
+  });
+  it('con raggio infinito e giro completo il cono raggiunge tutti', () => {
+    const w = world();
+    const all = [[10, 10], [1990, 1000], [900, 1000]].map(([x, y]) => spawnZombie(w, dummy(), x!, y!)!);
+    coneBlast({ range: Infinity, arc: Math.PI * 2, damage: 5, force: 0, slow: { factor: 0, duration: 1 } })(w);
+    expect(all.map((z) => z.hp)).toEqual([25, 25, 25]);
   });
   it('il cono colpisce davanti e non dietro o lontano', () => {
     const w = world();

@@ -4,7 +4,7 @@ import type { SaveData, Screen, UiPort } from '../../application/ports';
 import type { GameContent } from '../../domain/model/content';
 import type { CharacterDefinition } from '../../domain/model/definitions';
 import type { GameEvent } from '../../domain/model/events';
-import { characterCard, mapCard, portrait } from './cards';
+import { characterCard, characterDetails, mapCard, portrait } from './cards';
 import { byId, el, setText } from './dom';
 
 /** Cosa può chiedere l'utente. L'interfaccia non sa chi risponde. */
@@ -43,7 +43,7 @@ export class DomUi implements UiPort {
   private shownChips = '';
   private toastTimer = 0;
 
-  constructor(content: GameContent, actions: UiActions) {
+  constructor(private readonly content: GameContent, actions: UiActions) {
     for (const id of ['menu-characters', 'chooser-characters']) {
       byId(id).append(...content.characters.map((c) => this.register(characterCard(c, () => actions.selectCharacter(c.id)))));
     }
@@ -62,6 +62,8 @@ export class DomUi implements UiPort {
 
   show(screen: Screen, save: Readonly<SaveData>): void {
     for (const card of this.cards) card.setAttribute('aria-pressed', String(card.dataset.id === save.characterId || card.dataset.id === save.mapId));
+    const chosen = this.content.characters.find((c) => c.id === save.characterId);
+    if (chosen) byId('character-details').replaceChildren(...characterDetails(chosen));
     for (const b of document.querySelectorAll('[data-action=mute]')) {
       b.textContent = save.muted ? '🔇 Audio spento' : '🔊 Audio acceso';
     }

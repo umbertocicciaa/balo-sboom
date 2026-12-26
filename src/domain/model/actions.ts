@@ -1,3 +1,4 @@
+import { resolveAgainstMap } from '../math/collision';
 import type { CharacterDefinition, PowerUpDefinition } from './definitions';
 import type { Zombie } from './entities';
 import { combineModifiers } from './modifiers';
@@ -62,6 +63,8 @@ export function changeCharacter(world: World, character: CharacterDefinition): v
   if (player.hp <= 0 || player.character === character) return;
   player.hp = (player.hp / player.character.maxHp) * character.maxHp;
   player.character = character;
+  // Chi entra può essere più grosso di chi esce: accanto a un muro va spostato fuori.
+  resolveAgainstMap(world.map, player, character.radius);
   player.fireCooldown = 0;
   world.events.push({ type: 'characterChanged', x: player.x, y: player.y, character });
 }

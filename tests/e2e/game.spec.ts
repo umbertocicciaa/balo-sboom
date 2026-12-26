@@ -22,6 +22,8 @@ test('il menu sta nello schermo ed è accessibile', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Balo Sboom' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Gioca' })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.getElementById('menu')!.scrollWidth <= innerWidth)).toBe(true);
+  const cut = await page.locator('#menu .card strong').evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+  expect(cut, 'nomi che escono dal riquadro').toEqual([]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -44,6 +46,17 @@ test('cambia personaggio durante la partita', async ({ page }) => {
   await page.locator('#choosing').getByRole('button', { name: /Il Naso/ }).click();
   await expect(page.locator('#choosing')).toBeHidden();
   await expect(page.locator('#hud')).toHaveAttribute('data-character', 'naso');
+});
+
+test('tutti i personaggi si scelgono in partita e hanno il loro ritratto', async ({ page }) => {
+  await start(page);
+  const ids = await page.locator('#chooser-characters button').evaluateAll((all) => all.map((b) => (b as HTMLElement).dataset.id!));
+  expect(ids.length).toBeGreaterThanOrEqual(8);
+  for (const id of ids) {
+    await page.getByRole('button', { name: 'Cambia personaggio' }).click();
+    await page.locator(`#choosing [data-id=${id}]`).click();
+    await expect(page.locator('#hud')).toHaveAttribute('data-character', id);
+  }
 });
 
 test('pausa, ripresa e ritorno al menu', async ({ page }) => {

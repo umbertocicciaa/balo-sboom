@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
+import { isFree } from '../../src/domain/math/collision';
 import { applyPowerUp, changeCharacter, damagePlayer, healPlayer } from '../../src/domain/model/actions';
 import { spawnZombie } from '../../src/domain/model/world';
 import { playerAbility } from '../../src/domain/systems/player-ability';
 import { playerMovement } from '../../src/domain/systems/player-movement';
 import { playerWeapon } from '../../src/domain/systems/player-weapon';
 import { powerUpTimers } from '../../src/domain/systems/power-up-timers';
-import { boost, dart, dummy, eventsOf, hero, world } from '../helpers';
+import { boost, dart, dummy, eventsOf, field, hero, world } from '../helpers';
 
 describe('movimento', () => {
   it('in diagonale non va più veloce che in linea retta', () => {
@@ -150,6 +151,12 @@ describe('cambio personaggio', () => {
     changeCharacter(w, tank);
     expect(w.player).toMatchObject({ character: tank, hp: 100, x: 1000, abilityCooldown: 3 });
     expect(w.player.powerUps).toHaveLength(1);
+  });
+  it('chi è più grosso non finisce dentro al muro', () => {
+    const map = field({ obstacles: [{ shape: 'rect', x: 1000, y: 1040, width: 200, height: 50, sprite: '' }] });
+    const w = world({ map });
+    changeCharacter(w, hero({ id: 'grosso', radius: 24 }));
+    expect(isFree(map, w.player.x, w.player.y, 23.99)).toBe(true);
   });
   it('avanti e indietro non cura', () => {
     const w = world();
