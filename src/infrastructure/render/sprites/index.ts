@@ -4,7 +4,11 @@ import { booger, chest, pencil } from './items';
 import { maestra } from './maestra';
 import { modella } from './modella';
 import { naso } from './naso';
-import { barrel, bench, bricks, crate, pond, tree } from './obstacles';
+import { blueGrotto, cafeTable, clockTower, faraglione, flowerWall, lemonTree, whiteHouse } from './obstacles/capri';
+import { bench, sea, tree } from './obstacles/common';
+import { bridge, cityBus, georgianHouse, lawn, postBox, pub, river, spire } from './obstacles/dublino';
+import { amphora, brokenColumn, column, greekTheatre, mosaic, oliveTree, ruinWall } from './obstacles/locri';
+import { beachTowel, beachUmbrella, boat, lido, palm, promenade, seasideHouse } from './obstacles/siderno';
 import { pattinatrice } from './pattinatrice';
 import { barbell, cash, closedVenue, culetto, kiwi, lawBook } from './projectiles';
 import { snitch } from './snitch';
@@ -37,4 +41,38 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   'zombie-boss': boss,
 };
 
-export const obstacleSprites: Readonly<Record<string, ObstacleSprite>> = { bricks, crate, barrel, tree, pond, bench };
+/** Ostacoli e decorazioni delle mappe. */
+export const obstacleSprites: Readonly<Record<string, ObstacleSprite>> = {
+  tree,
+  bench,
+  sea,
+  column,
+  'broken-column': brokenColumn,
+  'ruin-wall': ruinWall,
+  'olive-tree': oliveTree,
+  amphora,
+  mosaic,
+  'greek-theatre': greekTheatre,
+  'seaside-house': seasideHouse,
+  palm,
+  lido,
+  boat,
+  'beach-umbrella': beachUmbrella,
+  'beach-towel': beachTowel,
+  promenade,
+  faraglione,
+  'blue-grotto': blueGrotto,
+  'clock-tower': clockTower,
+  'cafe-table': cafeTable,
+  'white-house': whiteHouse,
+  'flower-wall': flowerWall,
+  'lemon-tree': lemonTree,
+  river,
+  bridge,
+  'georgian-house': georgianHouse,
+  pub,
+  spire,
+  'post-box': postBox,
+  'city-bus': cityBus,
+  lawn,
+};

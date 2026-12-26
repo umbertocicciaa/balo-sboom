@@ -47,6 +47,8 @@ describe.each(maps.map((m) => [m.id, m] as const))('mappa %s', (_, m) => {
   it('ha tema e ostacoli disegnabili', () => {
     expect(themes).toHaveProperty([m.theme]);
     for (const o of m.obstacles) expect(obstacleSprites).toHaveProperty([o.sprite]);
+    // Una decorazione alta coprirebbe i personaggi che ci camminano sopra.
+    for (const d of m.decorations ?? []) expect(obstacleSprites[d.sprite]?.flat, d.sprite).toBe(true);
   });
   it('ha partenza e chest libere e raggiungibili', () => {
     expect(isFree(m, m.playerStart.x, m.playerStart.y, 30)).toBe(true);

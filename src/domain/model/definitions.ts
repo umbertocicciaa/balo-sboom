@@ -98,6 +98,8 @@ export interface PowerUpDefinition {
 
 interface ObstacleBase extends Vec2 {
   readonly sprite: string;
+  /** Acqua e simili: ferma chi cammina, ma i proiettili ci passano sopra. */
+  readonly low?: boolean;
 }
 export interface CircleObstacle extends ObstacleBase {
   readonly shape: 'circle';
@@ -121,6 +123,8 @@ export interface MapDefinition {
   readonly height: number;
   readonly playerStart: Readonly<Vec2>;
   readonly obstacles: readonly Obstacle[];
+  /** Disegni a terra su cui si cammina liberamente. */
+  readonly decorations?: readonly Readonly<RectObstacle>[];
   readonly chestSpots: readonly Readonly<Vec2>[];
 }
 

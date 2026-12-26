@@ -1,0 +1,47 @@
+import type { MapDefinition } from '../../domain/model/definitions';
+
+/** Il lungomare di Siderno: palazzine, palme, lidi, barche e lo Ionio. */
+export const siderno: MapDefinition = {
+  id: 'siderno',
+  name: 'Siderno',
+  description: 'Lungomare, ombrelloni e mar Ionio.',
+  theme: 'sand',
+  width: 2100,
+  height: 1300,
+  playerStart: { x: 1050, y: 700 },
+  decorations: [
+    { shape: 'rect', x: 525, y: 340, width: 1050, height: 260, sprite: 'promenade' },
+    { shape: 'rect', x: 1575, y: 340, width: 1050, height: 260, sprite: 'promenade' },
+    { shape: 'rect', x: 710, y: 890, width: 40, height: 76, sprite: 'beach-towel' },
+    { shape: 'rect', x: 1070, y: 930, width: 40, height: 76, sprite: 'beach-towel' },
+    { shape: 'rect', x: 1400, y: 910, width: 40, height: 76, sprite: 'beach-towel' },
+  ],
+  obstacles: [
+    { shape: 'rect', x: 525, y: 1210, width: 1050, height: 180, sprite: 'sea', low: true },
+    { shape: 'rect', x: 1575, y: 1210, width: 1050, height: 180, sprite: 'sea', low: true },
+    { shape: 'rect', x: 350, y: 50, width: 280, height: 100, sprite: 'seaside-house' },
+    { shape: 'rect', x: 820, y: 50, width: 280, height: 100, sprite: 'seaside-house' },
+    { shape: 'rect', x: 1290, y: 50, width: 280, height: 100, sprite: 'seaside-house' },
+    { shape: 'rect', x: 1760, y: 50, width: 280, height: 100, sprite: 'seaside-house' },
+    { shape: 'circle', x: 200, y: 330, radius: 18, sprite: 'palm' },
+    { shape: 'circle', x: 585, y: 330, radius: 18, sprite: 'palm' },
+    { shape: 'circle', x: 1055, y: 330, radius: 18, sprite: 'palm' },
+    { shape: 'circle', x: 1525, y: 330, radius: 18, sprite: 'palm' },
+    { shape: 'circle', x: 1900, y: 330, radius: 18, sprite: 'palm' },
+    { shape: 'rect', x: 820, y: 420, width: 130, height: 34, sprite: 'bench' },
+    { shape: 'rect', x: 1290, y: 420, width: 130, height: 34, sprite: 'bench' },
+    { shape: 'rect', x: 1590, y: 740, width: 180, height: 80, sprite: 'lido' },
+    { shape: 'rect', x: 400, y: 930, width: 160, height: 56, sprite: 'boat' },
+    { shape: 'rect', x: 1750, y: 980, width: 160, height: 56, sprite: 'boat' },
+    { shape: 'circle', x: 250, y: 690, radius: 14, sprite: 'beach-umbrella' },
+    { shape: 'circle', x: 650, y: 860, radius: 14, sprite: 'beach-umbrella' },
+    { shape: 'circle', x: 830, y: 980, radius: 14, sprite: 'beach-umbrella' },
+    { shape: 'circle', x: 1010, y: 890, radius: 14, sprite: 'beach-umbrella' },
+    { shape: 'circle', x: 1190, y: 990, radius: 14, sprite: 'beach-umbrella' },
+    { shape: 'circle', x: 1340, y: 870, radius: 14, sprite: 'beach-umbrella' },
+  ],
+  chestSpots: [
+    { x: 110, y: 560 }, { x: 1990, y: 600 }, { x: 585, y: 200 }, { x: 1525, y: 200 }, { x: 110, y: 1040 },
+    { x: 1990, y: 1050 }, { x: 1000, y: 1050 }, { x: 1810, y: 760 }, { x: 450, y: 700 },
+  ],
+};

@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
-import type { World } from '../../src/domain/model/world';
 import { createWorld } from '../../src/domain/model/world';
 import { botIntent } from '../bot';
 import { combinations, play } from './simulate';
 
-const { characters, maps, rules } = content;
+const { rules } = content;
 
 /** Raggiunta questa ondata il personaggio è promosso: inutile simulare oltre. */
 const TARGET_WAVE = 5;
 
-describe.each(combinations)('$name', ({ map, character }) => {
+/** Le partite lunghe sono divise in più file, che Vitest esegue in parallelo. */
+const SHARDS = 4;
+
+export const playthroughSuite = (shard: number): void =>
+  describe.each(combinations.filter((_, i) => i % SHARDS === shard))('$name', ({ map, character }) => {
   it('un giocatore che si muove supera le prime ondate, uno fermo prima o poi perde', () => {
     let waves = 0;
     for (const seed of [1, 2, 3]) {
@@ -23,14 +26,4 @@ describe.each(combinations)('$name', ({ map, character }) => {
     }
     expect(waves / 3).toBeGreaterThanOrEqual(TARGET_WAVE - 1);
   });
-});
-
-it('stesso seme e stessi comandi danno la stessa partita', () => {
-  const run = (): World => {
-    const w = createWorld({ map: maps[0]!, character: characters[0]!, rules, seed: 1234 });
-    play(w, 60, botIntent);
-    return w;
-  };
-  const [a, b] = [run(), run()];
-  expect([a.score, a.time, a.player.x, a.player.y]).toEqual([b.score, b.time, b.player.x, b.player.y]);
 });

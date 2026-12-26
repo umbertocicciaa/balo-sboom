@@ -1,5 +1,7 @@
 import type { MapDefinition } from '../../domain/model/definitions';
-import { cantiere } from './cantiere';
-import { parco } from './parco';
+import { capri } from './capri';
+import { dublino } from './dublino';
+import { locri } from './locri';
+import { siderno } from './siderno';
 
-export const maps: readonly MapDefinition[] = [cantiere, parco];
+export const maps: readonly MapDefinition[] = [locri, siderno, capri, dublino];

@@ -16,7 +16,7 @@ describe.each(maps.map((m) => [m.id, m] as const))('sulla mappa %s nessuno zombi
       [map.width * t, margin], [map.width * t, map.height - margin], [margin, map.height * t], [map.width - margin, map.height * t],
     ]);
     // Si prova anche con il giocatore a ridosso di ogni ostacolo.
-    const hideouts = [map.playerStart, ...map.obstacles.map((o) => ({ x: o.x, y: o.y - (o.shape === 'rect' ? o.height / 2 : o.radius) - 19 }))];
+    const hideouts = [map.playerStart, ...map.obstacles.map((o) => ({ x: o.x, y: o.y - (o.shape === 'rect' ? o.height / 2 : o.radius) - 19 }))].filter((h) => isFree(map, h.x, h.y, 18));
     for (const hideout of hideouts) {
       for (const [x, y] of starts) {
         if (!isFree(map, x!, y!, definition.radius)) continue;

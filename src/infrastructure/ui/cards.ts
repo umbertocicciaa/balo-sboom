@@ -1,5 +1,5 @@
 import type { CharacterDefinition, MapDefinition } from '../../domain/model/definitions';
-import { spriteById } from '../render/sprite-cache';
+import { obstacleById, spriteById } from '../render/sprite-cache';
 import { themes } from '../render/themes';
 import { el } from './dom';
 
@@ -15,7 +15,9 @@ export function characterDetails({ name, description, ability }: CharacterDefini
 }
 
 export function mapCard(map: MapDefinition, onSelect: () => void): HTMLButtonElement {
-  return card(map.id, onSelect, minimap(map), map.name, map.description);
+  const button = card(map.id, onSelect, minimap(map), map.name, map.description);
+  button.classList.add('tile');
+  return button;
 }
 
 function card(id: string, onSelect: () => void, picture: HTMLCanvasElement, title: string, ...lines: string[]): HTMLButtonElement {
@@ -36,17 +38,19 @@ export function portrait(spriteId: string, size = 88): HTMLCanvasElement {
 }
 
 function minimap(map: MapDefinition): HTMLCanvasElement {
-  const width = 104;
+  const width = 112;
   const { canvas, ctx } = picture(width, (width * map.height) / map.width);
   ctx.scale(width / map.width, width / map.width);
   ctx.fillStyle = themes[map.theme]?.ground ?? '#ccc';
   ctx.fillRect(0, 0, map.width, map.height);
-  ctx.fillStyle = '#1d1a2b';
-  for (const o of map.obstacles) {
-    ctx.beginPath();
-    if (o.shape === 'circle') ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2);
-    else ctx.rect(o.x - o.width / 2, o.y - o.height / 2, o.width, o.height);
-    ctx.fill();
+  // Gli stessi disegni del gioco, in miniatura: l'anteprima è sempre fedele alla mappa.
+  const flatFirst = [...map.obstacles].sort((p, q) => Number(!!obstacleById(q.sprite).flat) - Number(!!obstacleById(p.sprite).flat) || p.y - q.y);
+  for (const o of [...(map.decorations ?? []), ...flatFirst]) {
+    ctx.save();
+    ctx.translate(o.x, o.y);
+    if (o.shape === 'circle') obstacleById(o.sprite).paint(ctx, o.radius * 2, o.radius * 2);
+    else obstacleById(o.sprite).paint(ctx, o.width, o.height);
+    ctx.restore();
   }
   return canvas;
 }

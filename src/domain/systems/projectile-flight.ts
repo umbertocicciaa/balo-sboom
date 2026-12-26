@@ -30,7 +30,7 @@ export const projectileFlight: System = {
 
 function hitObstacles({ map }: World, p: Projectile): void {
   for (const o of map.obstacles) {
-    if (!circleVsObstacle(o, p.x, p.y, p.definition.radius, contact)) continue;
+    if (o.low || !circleVsObstacle(o, p.x, p.y, p.definition.radius, contact)) continue;
     if (p.bouncesLeft <= 0) {
       p.alive = false;
       return;

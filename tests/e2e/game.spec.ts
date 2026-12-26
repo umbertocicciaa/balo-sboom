@@ -29,10 +29,10 @@ test('il menu sta nello schermo ed è accessibile', async ({ page }) => {
 
 test('sceglie il personaggio prima della partita e la scelta resta salvata', async ({ page }) => {
   await page.locator('#menu').getByRole('button', { name: /Il Naso/ }).click();
-  await page.locator('#menu').getByRole('button', { name: /Il Parco/ }).click();
+  await page.locator('#menu').getByRole('button', { name: /Dublino/ }).click();
   await page.reload();
   await expect(page.locator('#menu').getByRole('button', { name: /Il Naso/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#menu').getByRole('button', { name: /Il Parco/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#menu').getByRole('button', { name: /Dublino/ })).toHaveAttribute('aria-pressed', 'true');
   await start(page);
   await expect(page.locator('#hud')).toHaveAttribute('data-character', 'naso');
   await expect(page.locator('#hp-text')).toHaveText('90/90');

@@ -47,7 +47,7 @@ Menu, cambio in partita, tasto numerico e test lo prendono da soli.
 
 **Nuova abilità**: una funzione in `src/domain/abilities`, da usare nel campo `ability.activate`. Allo stesso modo `hit-effects` (cosa fa un proiettile quando colpisce) e `behaviors` (come si muove uno zombie).
 
-**Nuova mappa**: un file in `src/content/maps`, aggiunto a `maps/index.ts`. I test controllano che chest e partenza siano raggiungibili e che nessuno zombie resti incastrato.
+**Nuova mappa**: un file in `src/content/maps`, aggiunto a `maps/index.ts`. Gli ostacoli `low` (acqua) fermano chi cammina ma non i colpi; le `decorations` sono disegni a terra. I disegni stanno in `sprites/obstacles`, il terreno in `render/themes.ts`. I test controllano che chest e partenza siano raggiungibili e che nessuno zombie resti incastrato.
 
 **Nuovo potenziamento**: una voce in `src/content/power-ups/index.ts`. `{ammo}` nel nome diventa "Caccole", "Matite"...
 

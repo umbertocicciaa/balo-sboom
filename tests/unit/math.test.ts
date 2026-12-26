@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { circleVsObstacle, hasClearPath, isFree, resolveAgainstMap } from '../../src/domain/math/collision';
 import { EntityPool } from '../../src/domain/math/entity-pool';
-import { FlowField } from '../../src/domain/math/flow-field';
+import { FlowField, SIGHT_CLEARANCE, SIGHT_RANGE } from '../../src/domain/math/flow-field';
 import { Rng } from '../../src/domain/math/rng';
 import { SpatialGrid } from '../../src/domain/math/spatial-grid';
 import { angleBetween, normalize } from '../../src/domain/math/vec2';
@@ -105,18 +105,20 @@ describe('collisioni', () => {
 });
 
 describe('FlowField', () => {
-  it('guida attorno a un muro fino al bersaglio', () => {
+  it('guida attorno a un muro fino a vedere il bersaglio', () => {
     const flow = new FlowField(map);
-    flow.setTarget(500, 400);
+    const target = { x: 500, y: 400 };
+    flow.setTarget(target.x, target.y);
     const p = { x: 500, y: 620 };
     const dir = { x: 0, y: 0 };
-    for (let i = 0; i < 300 && Math.hypot(p.x - 500, p.y - 400) > 45; i++) {
+    const arrived = (): boolean => Math.hypot(p.x - target.x, p.y - target.y) < SIGHT_RANGE && hasClearPath(map, p, target, SIGHT_CLEARANCE);
+    for (let i = 0; i < 300 && !arrived(); i++) {
       expect(flow.direction(p.x, p.y, dir)).toBe(true);
       p.x += dir.x * 5;
       p.y += dir.y * 5;
       expect(isFree(map, p.x, p.y, 5)).toBe(true);
     }
-    expect(Math.hypot(p.x - 500, p.y - 400)).toBeLessThanOrEqual(45);
+    expect(arrived()).toBe(true);
   });
 
   it('raggiunge anche un bersaglio appoggiato al muro', () => {

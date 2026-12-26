@@ -93,6 +93,8 @@ h2 { font-size: 22px; font-weight: 400; }
 
 /* Griglia dei personaggi: ritratto, nome e munizioni. */
 .roster { container-type: inline-size; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.places { grid-template-columns: 1fr 1fr; gap: 8px; }
+.places .tile strong { font-size: 18px; }
 .tile { flex-direction: column; gap: 2px; min-height: 0; padding: 4px 2px 8px; text-align: center; }
 .tile .card-text { width: 100%; }
 .tile strong { font-size: clamp(11px, 3.1cqi, 16px); line-height: 1.1; }
@@ -215,6 +217,7 @@ body:not([data-screen='playing']) #toast { visibility: hidden; }
   .primary { font-size: 22px; padding: 6px 24px; }
   #choosing .cards { width: min(620px, 100%); }
   .choices { grid-template-columns: 1.5fr 1fr; }
+  .places .card-text > span { display: none; }
   .tile { min-height: 0; padding: 2px 2px 5px; }
   #character-details { min-height: 0; margin-top: 6px; font-size: 13px; }
   .dialog h2 { font-size: 28px; }

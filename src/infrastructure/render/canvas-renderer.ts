@@ -96,6 +96,7 @@ export class CanvasRenderer implements RendererPort {
     ctx.lineWidth = 10;
     ctx.strokeStyle = INK;
     ctx.strokeRect(-5, -5, map.width + 10, map.height + 10);
+    for (const d of map.decorations ?? []) this.drawObstacle(d);
     for (const o of map.obstacles) if (obstacleById(o.sprite).flat) this.drawObstacle(o);
   }
 
@@ -198,7 +199,8 @@ export class CanvasRenderer implements RendererPort {
   }
 
   private drawObstacle(o: Obstacle): void {
-    if (this.isVisible(o.x, o.y, 220)) this.blit(this.cache.getObstacle(o), o.x, o.y);
+    const halfExtent = (o.shape === 'rect' ? Math.max(o.width, o.height) / 2 : o.radius) + obstacleById(o.sprite).margin;
+    if (this.isVisible(o.x, o.y, halfExtent)) this.blit(this.cache.getObstacle(o), o.x, o.y);
   }
 
   private blit({ canvas, halfWidth, halfHeight }: Bitmap, x: number, y: number, flip = false): void {

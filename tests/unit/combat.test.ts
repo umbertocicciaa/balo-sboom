@@ -45,6 +45,12 @@ describe('proiettili', () => {
     shoot(plain, dart, 0.5);
     expect(plain.projectiles.active[0]!.alive).toBe(false);
   });
+  it('passano sopra agli ostacoli bassi come l’acqua', () => {
+    const w = world({ map: field({ obstacles: [{ shape: 'rect', x: 1100, y: 1000, width: 60, height: 400, sprite: '', low: true }] }) });
+    const z = spawnZombie(w, dummy(), 1250, 1000)!;
+    shoot(w, dart);
+    expect(z.hp).toBe(20);
+  });
   it('scadono e non escono dalla mappa', () => {
     const w = world();
     shoot(w, { ...dart, lifetime: 0.2 }, 0.3);
