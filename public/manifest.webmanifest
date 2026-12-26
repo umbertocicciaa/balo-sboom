@@ -1,0 +1,13 @@
+{
+  "name": "Balo Sboom",
+  "short_name": "Balo Sboom",
+  "lang": "it",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#27408b",
+  "theme_color": "#27408b",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "./icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

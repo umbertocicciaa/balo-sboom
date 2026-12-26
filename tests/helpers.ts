@@ -1,0 +1,41 @@
+import type { CharacterDefinition, GameRules, MapDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/model/definitions';
+import type { World } from '../src/domain/model/world';
+import { createWorld } from '../src/domain/model/world';
+import { chase } from '../src/domain/behaviors/chase';
+
+/* Contenuti finti: i test del motore non si rompono quando si ribilancia il gioco. */
+export const DT = 1 / 60;
+
+export const dart: ProjectileDefinition = { sprite: 'dart', speed: 600, damage: 10, radius: 5, lifetime: 1, pierce: 0, bounces: 0, onHit: [] };
+
+export const hero = (over: Partial<CharacterDefinition> = {}): CharacterDefinition => ({
+  id: 'hero', name: 'Eroe', description: '', sprite: 'hero', ammoName: 'Dardi', maxHp: 100, speed: 200, radius: 15,
+  weapon: { projectile: dart, fireInterval: 0.5, count: 1, spread: 0.2, range: 400 },
+  ability: { name: 'A', description: '', icon: '*', cooldown: 5, activate: () => undefined },
+  ...over,
+});
+
+export const dummy = (over: Partial<ZombieDefinition> = {}): ZombieDefinition => ({
+  id: 'dummy', sprite: 'dummy', hp: 30, speed: 60, damage: 10, radius: 15, score: 7, knockbackResistance: 0, behavior: chase(), ...over,
+});
+
+export const field = (over: Partial<MapDefinition> = {}): MapDefinition => ({
+  id: 'field', name: '', description: '', theme: '', width: 2000, height: 2000, playerStart: { x: 1000, y: 1000 }, obstacles: [], chestSpots: [], ...over,
+});
+
+export const boost = (over: Partial<PowerUpDefinition> = {}): PowerUpDefinition => ({ id: 'boost', name: '{ammo} x2', icon: '', weight: 1, duration: 5, ...over });
+
+export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
+  waves: {
+    firstDelay: Infinity, breakDuration: 1, zombieCount: () => 2, spawnInterval: () => 0.1, hpMultiplier: () => 1,
+    spawnTable: [{ zombie: dummy(), weight: 1, fromWave: 1 }], boss: { zombie: dummy({ id: 'boss' }), everyWaves: 2 },
+  },
+  chests: { firstDelay: Infinity, interval: 1, maxOnMap: 2 },
+  powerUps: [boost()],
+  ...over,
+});
+
+export const world = (over: { map?: MapDefinition; character?: CharacterDefinition; rules?: GameRules; seed?: number } = {}): World =>
+  createWorld({ map: over.map ?? field(), character: over.character ?? hero(), rules: over.rules ?? quietRules(), seed: over.seed ?? 1 });
+
+export const eventsOf = (w: World, type: string): unknown[] => w.events.filter((e) => e.type === type);

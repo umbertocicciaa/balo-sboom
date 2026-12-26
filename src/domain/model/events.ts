@@ -1,0 +1,14 @@
+import type { CharacterDefinition, PowerUpDefinition, ZombieDefinition } from './definitions';
+
+/** Fatti accaduti nella simulazione. Grafica, audio e interfaccia reagiscono a questi. */
+export type GameEvent =
+  | { readonly type: 'shotFired'; readonly x: number; readonly y: number; readonly sprite: string }
+  | { readonly type: 'zombieHit'; readonly x: number; readonly y: number; readonly damage: number }
+  | { readonly type: 'zombieKilled'; readonly x: number; readonly y: number; readonly zombie: ZombieDefinition }
+  | { readonly type: 'playerHit'; readonly x: number; readonly y: number; readonly damage: number }
+  | { readonly type: 'playerDied' }
+  | { readonly type: 'abilityUsed'; readonly x: number; readonly y: number; readonly angle: number; readonly character: CharacterDefinition }
+  | { readonly type: 'characterChanged'; readonly x: number; readonly y: number; readonly character: CharacterDefinition }
+  | { readonly type: 'chestOpened'; readonly x: number; readonly y: number; readonly powerUp: PowerUpDefinition }
+  | { readonly type: 'waveStarted'; readonly wave: number; readonly boss: boolean }
+  | { readonly type: 'waveCleared'; readonly wave: number };

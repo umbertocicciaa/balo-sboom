@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Balo Sboom: sopravvivi agli zombie</title>
+    <meta name="description" content="Survival zombie a cartoni: un nano architetto che spara matite e un naso che spara caccole." />
+    <meta name="theme-color" content="#27408b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+  </head>
+  <body data-screen="menu">
+    <canvas id="game" aria-label="Campo di gioco"></canvas>
+    <div id="sticks" aria-hidden="true"></div>
+
+    <section id="hud" aria-label="Stato della partita" hidden>
+      <div class="hud-left">
+        <button id="swap" type="button" aria-label="Cambia personaggio"></button>
+        <div>
+          <div class="hp"><div id="hp-bar"></div><span id="hp-text"></span></div>
+          <ul id="power-ups" aria-label="Potenziamenti attivi"></ul>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-numbers"><span id="wave"></span><span id="score"></span></div>
+        <button id="pause" type="button" aria-label="Pausa"><i></i><i></i></button>
+      </div>
+      <button id="ability" type="button"><span id="ability-icon" aria-hidden="true"></span></button>
+    </section>
+    <p id="toast" role="status" hidden></p>
+
+    <main id="menu" class="panel">
+      <header>
+        <h1>Balo <span>Sboom</span></h1>
+        <p id="best"></p>
+      </header>
+      <div class="choices">
+        <section aria-labelledby="h-characters">
+          <h2 id="h-characters">Chi mandi in campo?</h2>
+          <div id="menu-characters" class="cards"></div>
+        </section>
+        <section aria-labelledby="h-maps">
+          <h2 id="h-maps">Dove?</h2>
+          <div id="menu-maps" class="cards"></div>
+        </section>
+      </div>
+      <footer>
+        <button id="play" class="primary" type="button" data-autofocus>Gioca</button>
+        <button class="plain" type="button" data-action="mute"></button>
+        <p class="help help-touch">Trascina a sinistra per muoverti. Spari da solo; trascina a destra per mirare tu.</p>
+        <p class="help help-keys">WASD o frecce per muoverti, mouse premuto per mirare, spazio per l’abilità, C per cambiare personaggio, Esc per la pausa.</p>
+      </footer>
+    </main>
+
+    <section id="paused" class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="h-paused" hidden>
+      <h2 id="h-paused">Pausa</h2>
+      <button id="resume" class="primary" type="button" data-autofocus>Continua</button>
+      <button class="plain" type="button" data-action="mute"></button>
+      <button class="plain" type="button" data-action="quit">Torna al menu</button>
+    </section>
+
+    <section id="choosing" class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="h-choosing" hidden>
+      <h2 id="h-choosing">Chi entra?</h2>
+      <div id="chooser-characters" class="cards"></div>
+      <button id="chooser-back" class="plain" type="button" data-autofocus>Resta così</button>
+    </section>
+
+    <section id="gameover" class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <h2 id="result-title"></h2>
+      <p id="result-score"></p>
+      <p id="result-details"></p>
+      <button id="retry" class="primary" type="button" data-autofocus>Riprova</button>
+      <button class="plain" type="button" data-action="quit">Torna al menu</button>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
