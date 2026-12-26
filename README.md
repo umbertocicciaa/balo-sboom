@@ -58,7 +58,7 @@ Menu, cambio in partita, tasto numerico e test lo prendono da soli.
 | Unità | `tests/unit` | ogni regola isolata, con contenuti finti |
 | Contratto | `tests/contract` | ogni contenuto è completo e valido |
 | Integrazione | `tests/integration` | partite intere simulate, comandi casuali, zombie incastrati |
-| Prestazioni | `tests/performance` | il costo di un passo a mappa piena |
+| Prestazioni | `tests/performance` | il costo di un passo a mappa piena; gira da solo con `npm run test:perf` |
 | Browser | `tests/e2e` | build vera su Chrome, iPhone, iPad e Android emulati, accessibilità inclusa |
 | Architettura | `.dependency-cruiser.cjs` | direzione delle dipendenze |
 

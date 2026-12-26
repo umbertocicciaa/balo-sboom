@@ -25,6 +25,8 @@ jobs:
       - run: npm run lint
       - run: npm run arch
       - run: npm run test:coverage
+      # Da solo e senza copertura, altrimenti si misura il carico della macchina e non il gioco.
+      - run: npm run test:perf
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
