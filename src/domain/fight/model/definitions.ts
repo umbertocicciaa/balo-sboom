@@ -1,5 +1,3 @@
-import type { Obstacle } from '../../scenery';
-
 /*
  * I "contratti" dei contenuti del picchiaduro. Misure in unità di gioco, tempi in secondi, `y` verso l'alto.
  * Il motore non conosce nessun lottatore, mossa o arena specifica.
@@ -85,23 +83,6 @@ export interface FighterDefinition {
   /** La mossa di ogni comando da terra e in salto. */
   readonly ground: Readonly<Record<Command, string>>;
   readonly air: Partial<Readonly<Record<Command, string>>>;
-}
-
-/** Un disegno di sfondo. `depth`: 1 = vicino alla linea di lotta, 0 = all'orizzonte. */
-export interface ArenaProp {
-  readonly depth: number;
-  readonly obstacle: Obstacle;
-}
-
-export interface ArenaDefinition {
-  readonly id: string;
-  readonly theme: string;
-  readonly width: number;
-  /** Colori del cielo, dall'alto all'orizzonte. */
-  readonly sky: readonly [string, string];
-  /** Colore della striscia all'orizzonte: mare, colline... */
-  readonly horizon: string;
-  readonly props: readonly ArenaProp[];
 }
 
 export interface FightRules {

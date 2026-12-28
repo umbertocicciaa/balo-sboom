@@ -1,6 +1,6 @@
 import type { FightContent } from '../../domain/fight/model/content';
+import { toArena } from '../arenas';
 import { maps } from '../maps';
-import { toArena } from './arenas';
 import { fighters } from './fighters';
 import { levels } from './levels';
 import { fightRules } from './rules';

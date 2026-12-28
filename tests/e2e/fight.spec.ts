@@ -54,8 +54,8 @@ test('i comandi muovono, caricano e colpiscono', async ({ page, isMobile }) => {
   if (isMobile) await fire('#game', 'pointerup', 90, 310);
   else await page.keyboard.up('KeyS');
   // La speciale spende l'energia. Se nel frattempo si è stati colpiti si riprova.
+  const before = await level(page, energy);
   await expect(async () => {
-    const before = await level(page, energy);
     if (isMobile) {
       await fire('#fight-pad [data-command=special]', 'pointerdown');
       await fire('#fight-pad [data-command=special]', 'pointerup');

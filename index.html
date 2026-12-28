@@ -14,8 +14,8 @@
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Balo Sboom: zombie e botte a cartoni</title>
-    <meta name="description" content="Giochi a cartoni con un nano architetto, un naso e i loro amici: sopravvivi agli zombie o sfidali uno contro uno." />
+    <title>Balo Sboom: zombie, botte e sfide a cartoni</title>
+    <meta name="description" content="Giochi a cartoni con un nano architetto, un naso e i loro amici: sopravvivi agli zombie, sfidali uno contro uno o schiera la tua squadra a turni." />
     <meta name="theme-color" content="#27408b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -57,6 +57,16 @@
         <button type="button" data-command="special">Speciale</button>
         <button type="button" data-command="punch">Pugno</button>
         <button type="button" data-command="kick">Calcio</button>
+      </div>
+    </section>
+    <section id="turns-hud" data-hud="turns" aria-label="Stato della sfida" hidden>
+      <div id="turns-foe" class="creature-card"></div>
+      <button class="pause" type="button" data-action="pause" aria-label="Pausa"><i></i><i></i></button>
+      <div id="turns-panel">
+        <div id="turns-mine" class="creature-card"></div>
+        <p id="turns-message" role="status"></p>
+        <div id="turns-moves" role="group" aria-label="Mosse"></div>
+        <div id="turns-team" role="group" aria-label="Squadra"></div>
       </div>
     </section>
     <p id="toast" role="status" hidden></p>

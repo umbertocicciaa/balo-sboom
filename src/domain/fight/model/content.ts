@@ -1,6 +1,7 @@
 import type { Scenery } from '../../scenery';
 import type { CpuLevel } from '../control/cpu';
-import type { ArenaDefinition, FighterDefinition, FightRules } from './definitions';
+import type { ArenaDefinition } from '../../scenery';
+import type { FighterDefinition, FightRules } from './definitions';
 
 export interface DifficultyDefinition {
   readonly id: string;

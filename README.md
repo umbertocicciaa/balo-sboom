@@ -4,6 +4,7 @@ Giochi a cartoni da browser: telefono, tablet e computer. Dalla home si sceglie 
 
 - **Sopravvivenza**: ondate di zombie, boss che lanciano oggetti da schivare, chest, monete e potenziamenti.
 - **Uno contro uno**: picchiaduro alla Tekken, con energia da caricare e mosse finali, contro l'avversario che scegli tu.
+- **Sfida a turni**: squadre da tre, tipi e mosse. Un turno alla volta, si attacca il punto debole del rivale o si cambia compagno.
 
 TypeScript + Canvas 2D, nessuna dipendenza a runtime.
 
@@ -42,6 +43,28 @@ npm run check                            # tutti i controlli e i test
 | Speciale (30% di energia), mossa finale (100%) | L, I | pulsanti a destra |
 | Combo | pugno, pugno, pugno oppure pugno, calcio; poi speciale o finale | uguale |
 
+**Sfida a turni**
+
+| | Computer | Telefono / tablet |
+|---|---|---|
+| Scegliere una mossa | clic, oppure da 1 a 4 | tocca la mossa |
+| Cambiare compagno | clic, oppure Q, W, E | tocca il compagno |
+| Andare più in fretta | tieni premuto spazio | tieni premuto il campo |
+
+Su ogni mossa ▲ vuol dire superefficace contro chi hai davanti, ▼ poco efficace.
+
+| Tipo | Batte | Personaggi |
+|---|---|---|
+| 📐 Ingegno | Forza, Corsa | Architetto, Snitch |
+| 🧱 Cantiere | Corsa, Mare | Architetto, Maestra |
+| 🤧 Muco | Fascino, Ingegno | Naso |
+| ⚖️ Legge | Soldi, Cantiere | Modella, Topo, Maestra |
+| 😍 Fascino | Forza, Legge | Modella, G, Pescatore |
+| 💪 Forza | Cantiere, Muco | Ippopotamo, Pattinatrice |
+| 💰 Soldi | Fascino, Ingegno | Snitch, G |
+| 🌊 Mare | Muco, Soldi | Naso, Ippopotamo, Pescatore |
+| 🛼 Corsa | Legge, Mare | Topo, Pattinatrice |
+
 ## Com'è fatto
 
 Le dipendenze vanno solo verso l'interno, e `npm run arch` fallisce se qualcuno viola la regola.
@@ -54,7 +77,7 @@ Le dipendenze vanno solo verso l'interno, e `npm run arch` fallisce se qualcuno 
 | `src/infrastructure` | grafica, comandi, audio, salvataggi, menu | `application`, `domain` |
 | `src/main.ts` | collega tutto | tutto |
 
-Ogni modalità vive nelle proprie cartelle `survival/` e `fight/`, dentro a ciascuno strato. Non si importano mai a vicenda (anche questo lo controlla `npm run arch`): ciò che serve a entrambe sta fuori, ad esempio `game-app.ts`, gli sprite, l'audio, la levetta touch.
+Ogni modalità vive nelle proprie cartelle `survival/`, `fight/` e `turns/`, dentro a ciascuno strato. Non si importano mai a vicenda (anche questo lo controlla `npm run arch`): ciò che serve a più di una sta fuori, ad esempio `game-app.ts`, gli sprite, l'audio, la levetta touch.
 
 **Nuova modalità**
 1. Le regole in `src/domain/<modalità>`, i dati in `src/content/<modalità>`.
@@ -62,7 +85,7 @@ Ogni modalità vive nelle proprie cartelle `survival/` e `fight/`, dentro a cias
 3. Grafica, comandi, suoni e HUD in `src/infrastructure/*/<modalità>`; in `index.html` l'HUD ha `data-hud="<id>"`.
 4. Una riga in `modes` dentro a `src/main.ts`.
 
-Home, schermata delle scelte, pausa, risultato, record e salvataggi funzionano da soli. In `.dependency-cruiser.cjs` aggiungi la modalità alle regole di isolamento.
+Home, schermata delle scelte, pausa, risultato, record e salvataggi funzionano da soli. In `.dependency-cruiser.cjs` aggiungi la modalità all'elenco `modes`.
 
 ## Modificare il gioco
 
@@ -72,7 +95,7 @@ Home, schermata delle scelte, pausa, risultato, record e salvataggi funzionano d
 1. Copia `src/content/characters/naso.ts`, cambia i valori e aggiungilo a `characters/index.ts`.
 2. Copia `src/infrastructure/render/sprites/naso.ts`, ridisegnalo e aggiungilo a `sprites/index.ts`, insieme al proiettile se è nuovo.
 
-Menu, cambio in partita, tasto numerico, picchiaduro e test lo prendono da soli. Per dargli uno stile di mossa finale o una forza diversa: `src/content/fight/fighters.ts`; i colori dei guanti: `render/fight/gloves.ts`.
+Menu, cambio in partita, tasto numerico, picchiaduro, sfida a turni e test lo prendono da soli. Per dargli uno stile di mossa finale o una forza diversa: `src/content/fight/fighters.ts`; i colori dei guanti: `render/fight/gloves.ts`.
 
 **Nuova abilità**: una funzione in `src/domain/survival/abilities`, da usare nel campo `ability.activate`. Allo stesso modo `hit-effects` (cosa fa un proiettile quando colpisce) e `behaviors` (come si muove uno zombie).
 
@@ -82,9 +105,11 @@ Menu, cambio in partita, tasto numerico, picchiaduro e test lo prendono da soli.
 
 **Nuova mappa**: un file in `src/content/maps`, aggiunto a `maps/index.ts`. Gli ostacoli `low` (acqua) fermano chi cammina ma non i colpi; le `decorations` sono disegni a terra. I disegni stanno in `sprites/obstacles`, il terreno in `render/themes.ts`. I test controllano che chest e partenza siano raggiungibili e che nessuno zombie resti incastrato.
 
-La mappa diventa anche un'arena, con uno sfondo composto dai suoi ostacoli; per disegnarlo su misura aggiungi una voce in `src/content/fight/arenas.ts`.
+La mappa diventa anche un'arena, con uno sfondo composto dai suoi ostacoli; per disegnarlo su misura aggiungi una voce in `src/content/arenas.ts`. Il tipo che favorisce nella sfida a turni sta in `src/content/turns/index.ts`.
 
 **Picchiaduro**: mosse di base e stili di finale in `src/content/fight/moves.ts`, regole dei round in `rules.ts`, difficoltà del computer in `levels.ts`. I test simulano centinaia di incontri e falliscono se un personaggio diventa troppo forte o troppo debole.
+
+**Sfida a turni**: tipi in `src/content/turns/types.ts` (basta dire chi batte chi), tipi e mosse di ogni personaggio in `creatures.ts`, forme standard delle mosse in `moves.ts`, regole e difficoltà in `rules.ts`. Chi non ha ancora una scheda gioca comunque, con mosse ricavate dal personaggio. Il dominio risolve il turno all'istante e ne elenca i fatti; `application/turns` li racconta uno alla volta. I test simulano migliaia di sfide e falliscono se un personaggio è troppo forte o troppo debole.
 
 **Nuovo potenziamento da chest** (temporaneo, gratis): una voce in `src/content/power-ups/index.ts`. `{ammo}` nel nome diventa "Caccole", "Matite"...
 

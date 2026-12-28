@@ -159,3 +159,13 @@ describe('GameApp', () => {
     expect(s.storage.save).toHaveBeenLastCalledWith(expect.objectContaining({ muted: true }));
   });
 });
+
+it('negli slot senza ripetizioni, prendere la scelta di un altro fa a scambio', () => {
+  const slot = (id: string, defaultId: string) => ({ id, title: id, options: ['a', 'b', 'c'].map(option), defaultId, distinct: 'squadra' });
+  const s = setup({}, { slots: [slot('primo', 'a'), slot('secondo', 'b'), { id: 'altro', title: '', options: [option('a')] }] });
+  s.app.openMode('uno');
+  s.app.choose('primo', 'b');
+  expect(s.view().selection).toEqual({ primo: 'b', secondo: 'a', altro: 'a' });
+  s.app.choose('primo', 'c');
+  expect(s.view().selection).toEqual({ primo: 'c', secondo: 'a', altro: 'a' });
+});

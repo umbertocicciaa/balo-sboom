@@ -2,27 +2,33 @@ import '@fontsource/lilita-one/latin-400.css';
 import './style.css';
 import { GameApp } from './application/game-app';
 import { FightMode } from './application/fight/fight-mode';
+import { TurnsMode } from './application/turns/turns-mode';
 import { SurvivalMode } from './application/survival/survival-mode';
 import { content } from './content';
 import { fightContent } from './content/fight';
+import { turnContent } from './content/turns';
 import { idleFightIntent } from './domain/fight/model/intent';
 import { idleIntent } from './domain/survival/model/entities';
 import { fightTones } from './infrastructure/audio/fight/tones';
 import { survivalTones } from './infrastructure/audio/survival/tones';
+import { turnsTones } from './infrastructure/audio/turns/tones';
 import { WebAudio } from './infrastructure/audio/web-audio';
 import { CompositeInput } from './infrastructure/input/composite';
 import { FightKeyboardInput } from './infrastructure/input/fight/keyboard';
 import { FightTouchInput } from './infrastructure/input/fight/touch';
 import { KeyboardMouseInput } from './infrastructure/input/survival/keyboard-mouse';
 import { TouchInput } from './infrastructure/input/survival/touch';
+import { TurnsMenuInput } from './infrastructure/input/turns/menu';
 import { FightRenderer } from './infrastructure/render/fight/fight-renderer';
 import { CanvasSurface } from './infrastructure/render/surface';
 import { SurvivalRenderer } from './infrastructure/render/survival/survival-renderer';
+import { TurnsRenderer } from './infrastructure/render/turns/turns-renderer';
 import { LocalSaveStorage } from './infrastructure/storage/local-storage';
 import { byId } from './infrastructure/ui/dom';
 import { DomUi } from './infrastructure/ui/dom-ui';
 import { FightHud } from './infrastructure/ui/fight/fight-hud';
 import { SurvivalHud } from './infrastructure/ui/survival/survival-hud';
+import { TurnsHud } from './infrastructure/ui/turns/turns-hud';
 import { Toast } from './infrastructure/ui/toast';
 
 /* Composition root: l'unico file che conosce tutte le implementazioni concrete e le collega. */
@@ -30,7 +36,7 @@ import { Toast } from './infrastructure/ui/toast';
 const canvas = byId<HTMLCanvasElement>('game');
 const surface = new CanvasSurface(canvas);
 const toast = new Toast();
-const audio = new WebAudio({ ...survivalTones, ...fightTones });
+const audio = new WebAudio({ ...survivalTones, ...fightTones, ...turnsTones });
 const createSeed = (): number => Math.floor(Math.random() * 2 ** 32);
 
 function survival(): SurvivalMode {
@@ -47,9 +53,14 @@ function fight(): FightMode {
   return new FightMode({ content: fightContent, renderer: new FightRenderer(surface), input, hud: new FightHud(toast), audio, createSeed });
 }
 
+function turns(): TurnsMode {
+  const input = new TurnsMenuInput(canvas, byId('turns-panel'));
+  return new TurnsMode({ content: turnContent, renderer: new TurnsRenderer(surface), input, hud: new TurnsHud(), audio, createSeed });
+}
+
 const app: GameApp = new GameApp({
   // L'ordine è quello mostrato nella home.
-  modes: [survival(), fight()],
+  modes: [survival(), fight(), turns()],
   audio,
   storage: new LocalSaveStorage(() => localStorage),
   ui: new DomUi(toast, {

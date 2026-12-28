@@ -46,11 +46,20 @@ export class GameApp {
   choose(slotId: string, optionId: string): void {
     const slot = this.mode.slots.find((s) => s.id === slotId);
     if (!slot?.options.some((o) => o.id === optionId)) return;
+    this.giveBack(slot, optionId);
     this.save.selections[this.keyOf(slot)] = optionId;
     this.persist();
     if (this.match && slotId === this.mode.swapSlot) this.match.swap?.(optionId);
     if (this.screen.name === 'choosing') this.resume();
     else this.refresh();
+  }
+
+  /** Chi aveva già questa opzione, negli slot senza ripetizioni, prende quella che si sta lasciando. */
+  private giveBack(slot: SetupSlot, optionId: string): void {
+    if (slot.distinct === undefined) return;
+    const selection = this.selection();
+    const other = this.mode.slots.find((s) => s !== slot && s.distinct === slot.distinct && selection[s.id] === optionId);
+    if (other) this.save.selections[this.keyOf(other)] = selection[slot.id]!;
   }
 
   /** Scambio rapido da tastiera: l'ennesima opzione dello slot che si può cambiare in partita. */

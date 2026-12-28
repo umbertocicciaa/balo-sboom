@@ -26,6 +26,8 @@ export interface SetupSlot {
   readonly options: readonly SetupOption[];
   /** Senza, vale la prima opzione. */
   readonly defaultId?: string;
+  /** Fra gli slot con la stessa etichetta non si ripete la stessa scelta: prendere quella di un altro fa a scambio. */
+  readonly distinct?: string;
 }
 
 /** Per ogni `SetupSlot`, l'id dell'opzione scelta. */

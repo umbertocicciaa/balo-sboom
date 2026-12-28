@@ -1,10 +1,17 @@
-import type { ArenaDefinition } from '../../../domain/fight/model/definitions';
-import type { SpriteCache } from '../sprite-cache';
-import { blit, obstacleById } from '../sprite-cache';
-import type { Ctx } from '../sprites/sprite';
-import { INK, line } from '../sprites/sprite';
-import { createGround, themeById } from '../themes';
-import type { FightCamera } from './fight-camera';
+import type { ArenaDefinition } from '../../domain/scenery';
+import type { SpriteCache } from './sprite-cache';
+import { blit, obstacleById } from './sprite-cache';
+import type { Ctx } from './sprites/sprite';
+import { INK, line } from './sprites/sprite';
+import { createGround, themeById } from './themes';
+
+/** Cosa si inquadra, in unità di gioco. Il terreno è a `y` 0, l'asse punta in basso. */
+export interface ArenaView {
+  readonly left: number;
+  readonly top: number;
+  readonly viewWidth: number;
+  readonly viewHeight: number;
+}
 
 /** Quanto sta in alto l'orizzonte rispetto alla linea di lotta: il terreno si vede di scorcio. */
 const HORIZON = 74;
@@ -20,7 +27,7 @@ export class ArenaPainter {
     this.ground = createGround(ctx, themeById(arena.theme));
   }
 
-  draw(camera: FightCamera, cache: SpriteCache): void {
+  draw(camera: ArenaView, cache: SpriteCache): void {
     const { ctx, arena } = this;
     // Un bordo in più copre lo scossone dello schermo.
     const left = camera.left - 30;

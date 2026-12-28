@@ -1,6 +1,7 @@
 import { EntityPool } from '../../math/entity-pool';
 import { Rng } from '../../math/rng';
-import type { ArenaDefinition, FighterDefinition, FightRules } from './definitions';
+import type { ArenaDefinition } from '../../scenery';
+import type { FighterDefinition, FightRules } from './definitions';
 import type { FightEvent } from './events';
 import type { Fighter, FightProjectile, Side } from './fighter';
 import { enterState } from './fighter';

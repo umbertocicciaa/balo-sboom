@@ -28,3 +28,22 @@ export interface Scenery {
   /** Disegni a terra su cui si cammina liberamente. */
   readonly decorations?: readonly Readonly<RectObstacle>[];
 }
+
+/* Lo stesso luogo visto di fianco, per le modalità in cui ci si affronta. */
+
+/** Un disegno di sfondo. `depth`: 1 = vicino alla linea di lotta, 0 = all'orizzonte. */
+export interface ArenaProp {
+  readonly depth: number;
+  readonly obstacle: Obstacle;
+}
+
+export interface ArenaDefinition {
+  readonly id: string;
+  readonly theme: string;
+  readonly width: number;
+  /** Colori del cielo, dall'alto all'orizzonte. */
+  readonly sky: readonly [string, string];
+  /** Colore della striscia all'orizzonte: mare, colline... */
+  readonly horizon: string;
+  readonly props: readonly ArenaProp[];
+}

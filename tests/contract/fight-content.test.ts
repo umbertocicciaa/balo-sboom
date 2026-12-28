@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
 import { fightContent } from '../../src/content/fight';
-import { toArena } from '../../src/content/fight/arenas';
+import { toArena } from '../../src/content/arenas';
 import { toFighter } from '../../src/content/fight/fighters';
 import type { FighterDefinition } from '../../src/domain/fight/model/definitions';
 import { COMMANDS } from '../../src/domain/fight/model/definitions';

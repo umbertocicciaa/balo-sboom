@@ -3,7 +3,7 @@ import { expectAccessible, expectFits, openMode, test } from './fixtures';
 
 test('la home chiede per prima cosa a quale modalità giocare', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Balo Sboom' })).toBeVisible();
-  for (const name of ['Sopravvivenza', 'Uno contro uno']) await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  for (const name of ['Sopravvivenza', 'Uno contro uno', 'Sfida a turni']) await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#setup')).toBeHidden();
   await expectFits(page, '#home');
   await expectAccessible(page, '#home');

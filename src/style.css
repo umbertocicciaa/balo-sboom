@@ -72,7 +72,7 @@ h3 { margin-bottom: 8px; font-size: 22px; font-weight: 400; }
 #best { font-size: 17px; }
 
 /* Una riga per modalità su telefono, affiancate appena c'è posto. */
-#modes { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; width: min(760px, 100%); }
+#modes { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; width: min(1040px, 100%); }
 #modes .card { min-height: 150px; padding: 14px 16px; border-width: 4px; box-shadow: 0 6px 0 var(--ink); }
 #modes .card:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #modes strong { margin-bottom: 4px; font-size: 27px; line-height: 1.05; }
@@ -246,6 +246,56 @@ h3 { margin-bottom: 8px; font-size: 22px; font-weight: 400; }
   #fight-pad button { height: 76px; font-size: 14px; }
 }
 
+/* ---- Sfida a turni ---- */
+#turns-hud > .pause { position: absolute; top: calc(10px + var(--top)); right: calc(10px + var(--right)); }
+.creature-card { display: grid; gap: 4px; width: min(300px, 62vw); padding: 7px 11px 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
+#turns-foe { position: absolute; top: calc(10px + var(--top)); left: calc(10px + var(--left)); }
+#turns-mine { position: absolute; right: 0; bottom: calc(100% + 10px); }
+.creature-row { display: flex; align-items: center; gap: 6px; min-height: 18px; }
+.creature-name { flex: 1; min-width: 0; overflow: hidden; font-size: 18px; font-weight: 400; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }
+.creature-types { display: flex; gap: 4px; }
+.type-badge { display: grid; place-items: center; width: 24px; height: 22px; font-size: 13px; border: 2px solid var(--ink); border-radius: 8px; }
+.creature-life, .mate-life { position: relative; overflow: hidden; background: #3a2b45; border: 3px solid var(--ink); }
+.creature-life { height: 16px; border-radius: 8px; }
+.creature-hp, .mate-hp { position: absolute; inset: 0; background: var(--snot); transform-origin: left; }
+.creature-hp { transition: transform 0.45s; }
+.creature-hp[data-level='mid'] { background: var(--pencil); }
+.creature-hp[data-level='low'] { background: var(--hurt); }
+.creature-standing { font-size: 13px; letter-spacing: 1px; }
+.creature-status { font: 700 12px/1 system-ui, sans-serif; }
+.creature-numbers { margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+#turns-panel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10px + var(--bottom));
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  width: min(860px, calc(100% - 20px - var(--left) - var(--right)));
+}
+#turns-message { grid-column: 1 / -1; display: grid; align-items: center; min-height: 46px; padding: 6px 14px; font-size: 19px; line-height: 1.15; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 14px; }
+#turns-moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.move { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 62px; padding: 5px 11px; text-align: left; border-radius: 14px; }
+#turns-hud .move { color: var(--ink); background: var(--type); box-shadow: 0 4px 0 var(--ink); }
+#turns-hud .move:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+#turns-hud .move:disabled { filter: saturate(0.35) brightness(0.88); cursor: default; }
+.move > *, .mate > * { pointer-events: none; }
+.move strong { overflow: hidden; font-size: 17px; font-weight: 400; line-height: 1.1; white-space: nowrap; text-overflow: ellipsis; }
+.move-info { display: flex; align-items: center; gap: 6px; white-space: nowrap; font: 700 13px/1.2 system-ui, sans-serif; }
+.move-uses { margin-left: auto; font-variant-numeric: tabular-nums; }
+.move-text { overflow: hidden; font: 500 12px/1.25 system-ui, sans-serif; white-space: nowrap; text-overflow: ellipsis; }
+.outlook-strong { color: #9c1224; }
+.outlook-weak { color: #27408b; }
+#turns-team { display: grid; align-content: stretch; gap: 8px; }
+.mate { display: grid; justify-items: center; align-content: center; gap: 2px; width: 62px; padding: 2px; border-radius: 12px; }
+.mate canvas { max-width: 100%; }
+.mate-life { width: 46px; height: 10px; border-width: 2px; border-radius: 5px; }
+.mate.active { box-shadow: 0 0 0 3px var(--pencil); }
+#turns-hud .mate:disabled { background: #cfc7b0; cursor: default; }
+.mate.down canvas { filter: grayscale(1); opacity: 0.45; }
+
 #toast {
   position: fixed;
   top: 24%;
@@ -272,6 +322,14 @@ body:not([data-screen='playing']) #toast { visibility: hidden; }
   /* In verticale il pulsante d'acquisto sta sopra a quello dell'abilità. */
   #buy { bottom: calc(126px + var(--bottom)); }
   #setup footer button { flex: 1; min-width: 0; padding-inline: 12px; }
+  /* In verticale la squadra sta in fila sotto alle mosse. */
+  #turns-panel { grid-template-columns: minmax(0, 1fr); }
+  #turns-team { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mate { width: 100%; }
+  .move strong { font-size: 15px; }
+  .move-text { display: none; }
+  #modes { gap: 12px; }
+  #modes .card { min-height: 126px; padding: 8px 14px; }
 }
 /* Telefono in orizzontale: titolo compatto e "Gioca" sempre raggiungibile. */
 @media (max-height: 500px) and (min-width: 641px) {
@@ -295,6 +353,24 @@ body:not([data-screen='playing']) #toast { visibility: hidden; }
   .details { min-height: 0; margin-top: 6px; font-size: 13px; }
   .dialog h2 { font-size: 28px; }
   #result-score { font-size: 52px; }
+  #modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  #modes .card { min-height: 0; gap: 6px; padding: 8px; }
+  #modes strong { font-size: 20px; }
+  #modes .card-text > span { font-size: 12px; }
+  #modes .card-icon { width: 80px; }
+  /* Tutto su una riga: il campo resta libero. */
+  #turns-panel { gap: 6px; bottom: calc(6px + var(--bottom)); }
+  #turns-moves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #turns-message { min-height: 32px; padding: 2px 12px; font-size: 16px; }
+  #turns-team { grid-template-columns: repeat(3, 48px); gap: 6px; }
+  .mate { width: 48px; }
+  .mate-life { width: 38px; }
+  .move { min-height: 54px; padding: 3px 8px; }
+  .move strong { font-size: 14px; }
+  .move-info { gap: 3px; font-size: 11px; }
+  .move-text { display: none; }
+  .creature-card { width: min(250px, 40vw); padding: 4px 9px; gap: 2px; }
+  .creature-name { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

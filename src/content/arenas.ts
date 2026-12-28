@@ -1,6 +1,5 @@
-import type { ArenaDefinition, ArenaProp } from '../../domain/fight/model/definitions';
-import type { Obstacle } from '../../domain/scenery';
-import type { MapDefinition } from '../../domain/survival/model/definitions';
+import type { ArenaDefinition, ArenaProp, Obstacle } from '../domain/scenery';
+import type { MapDefinition } from '../domain/survival/model/definitions';
 
 const WIDTH = 1100;
 

@@ -1,4 +1,5 @@
-import type { ArenaDefinition, FighterDefinition, FightProjectileDefinition, FightRules, MoveDefinition } from '../src/domain/fight/model/definitions';
+import type { ArenaDefinition } from '../src/domain/scenery';
+import type { FighterDefinition, FightProjectileDefinition, FightRules, MoveDefinition } from '../src/domain/fight/model/definitions';
 import type { FightEvent } from '../src/domain/fight/model/events';
 import type { FightIntent } from '../src/domain/fight/model/intent';
 import type { FightWorld } from '../src/domain/fight/model/world';
