@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { coneBlast } from '../../src/domain/abilities/cone-blast';
-import { radialBurst } from '../../src/domain/abilities/radial-burst';
-import { selfBuff } from '../../src/domain/abilities/self-buff';
-import { zigzag } from '../../src/domain/behaviors/zigzag';
-import { knockback } from '../../src/domain/hit-effects/knockback';
-import { seekNext } from '../../src/domain/hit-effects/seek-next';
-import { slow } from '../../src/domain/hit-effects/slow';
-import { splash } from '../../src/domain/hit-effects/splash';
-import type { ProjectileDefinition } from '../../src/domain/model/definitions';
-import type { World } from '../../src/domain/model/world';
-import { spawnProjectile, spawnZombie } from '../../src/domain/model/world';
-import { projectileFlight } from '../../src/domain/systems/projectile-flight';
-import { zombieAttack } from '../../src/domain/systems/zombie-attack';
-import { zombieMovement } from '../../src/domain/systems/zombie-movement';
+import { coneBlast } from '../../src/domain/survival/abilities/cone-blast';
+import { radialBurst } from '../../src/domain/survival/abilities/radial-burst';
+import { selfBuff } from '../../src/domain/survival/abilities/self-buff';
+import { zigzag } from '../../src/domain/survival/behaviors/zigzag';
+import { knockback } from '../../src/domain/survival/hit-effects/knockback';
+import { seekNext } from '../../src/domain/survival/hit-effects/seek-next';
+import { slow } from '../../src/domain/survival/hit-effects/slow';
+import { splash } from '../../src/domain/survival/hit-effects/splash';
+import type { ProjectileDefinition } from '../../src/domain/survival/model/definitions';
+import type { World } from '../../src/domain/survival/model/world';
+import { spawnProjectile, spawnZombie } from '../../src/domain/survival/model/world';
+import { projectileFlight } from '../../src/domain/survival/systems/projectile-flight';
+import { zombieAttack } from '../../src/domain/survival/systems/zombie-attack';
+import { zombieMovement } from '../../src/domain/survival/systems/zombie-movement';
 import { dart, DT, dummy, eventsOf, field, world } from '../helpers';
 
 /** Spara verso destra da (1000,1000) e lascia volare il colpo. */

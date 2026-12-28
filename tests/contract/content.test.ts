@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
-import { zombies } from '../../src/content/zombies';
-import { FlowField } from '../../src/domain/math/flow-field';
-import { isFree } from '../../src/domain/math/collision';
+import { walker, zombies } from '../../src/content/zombies';
+import { FlowField } from '../../src/domain/survival/navigation/flow-field';
+import { isFree } from '../../src/domain/survival/navigation/collision';
 import { obstacleSprites, sprites } from '../../src/infrastructure/render/sprites';
 import { themes } from '../../src/infrastructure/render/themes';
 
@@ -80,6 +80,11 @@ describe.each(rules.perks.map((p, i) => [p.id, p, i] as const))('acquisto %s', (
   });
 });
 
+it('le chest non sono una certezza', () => {
+  expect(rules.chests.chance).toBeGreaterThan(0);
+  expect(rules.chests.chance).toBeLessThanOrEqual(1);
+});
+
 it('ogni potenziamento fa qualcosa', () => {
   for (const p of rules.powerUps) {
     expect(p.weight).toBeGreaterThan(0);
@@ -93,5 +98,8 @@ it('le ondate diventano più difficili e restano possibili', () => {
     expect(rules.waves.zombieCount(w + 1)).toBeGreaterThanOrEqual(rules.waves.zombieCount(w));
     expect(rules.waves.spawnInterval(w)).toBeGreaterThan(0);
     expect(rules.waves.hpMultiplier(w)).toBeGreaterThanOrEqual(1);
+    expect(rules.waves.speedMultiplier(w + 1)).toBeGreaterThanOrEqual(rules.waves.speedMultiplier(w));
+    // Dallo zombie comune si deve sempre poter scappare, anche col personaggio più lento.
+    expect(walker.speed * rules.waves.speedMultiplier(w)).toBeLessThan(Math.min(...characters.map((c) => c.speed)));
   }
 });

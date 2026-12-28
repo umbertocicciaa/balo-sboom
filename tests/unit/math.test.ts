@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { circleVsObstacle, hasClearPath, isFree, resolveAgainstMap } from '../../src/domain/math/collision';
+import { circleVsObstacle, hasClearPath, isFree, resolveAgainstMap } from '../../src/domain/survival/navigation/collision';
 import { EntityPool } from '../../src/domain/math/entity-pool';
-import { FlowField, SIGHT_CLEARANCE, SIGHT_RANGE } from '../../src/domain/math/flow-field';
+import { FlowField, SIGHT_CLEARANCE, SIGHT_RANGE } from '../../src/domain/survival/navigation/flow-field';
 import { Rng } from '../../src/domain/math/rng';
 import { SpatialGrid } from '../../src/domain/math/spatial-grid';
 import { angleBetween, normalize } from '../../src/domain/math/vec2';

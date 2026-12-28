@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 
 /** Pazzano: il paese delle miniere di ferro, sotto al Monte Stella e al suo santuario nella roccia. */
 export const pazzano: MapDefinition = {

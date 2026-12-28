@@ -1,7 +1,7 @@
-import { radialBurst } from '../../domain/abilities/radial-burst';
-import { knockback } from '../../domain/hit-effects/knockback';
-import { seekNext } from '../../domain/hit-effects/seek-next';
-import type { CharacterDefinition, ProjectileDefinition } from '../../domain/model/definitions';
+import { radialBurst } from '../../domain/survival/abilities/radial-burst';
+import { knockback } from '../../domain/survival/hit-effects/knockback';
+import { seekNext } from '../../domain/survival/hit-effects/seek-next';
+import type { CharacterDefinition, ProjectileDefinition } from '../../domain/survival/model/definitions';
 
 const heroine: ProjectileDefinition = {
   sprite: 'heroine', speed: 520, damage: 19, radius: 12, lifetime: 1.3, pierce: 2, bounces: 0, onHit: [knockback(140), seekNext(220)],

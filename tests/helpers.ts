@@ -1,7 +1,7 @@
-import type { CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/model/definitions';
-import type { World } from '../src/domain/model/world';
-import { createWorld } from '../src/domain/model/world';
-import { chase } from '../src/domain/behaviors/chase';
+import type { CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/survival/model/definitions';
+import type { World } from '../src/domain/survival/model/world';
+import { createWorld } from '../src/domain/survival/model/world';
+import { chase } from '../src/domain/survival/behaviors/chase';
 
 /* Contenuti finti: i test del motore non si rompono quando si ribilancia il gioco. */
 export const DT = 1 / 60;
@@ -31,10 +31,10 @@ export const perk = (over: Partial<PerkDefinition> = {}): PerkDefinition => ({
 
 export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
   waves: {
-    firstDelay: Infinity, breakDuration: 1, zombieCount: () => 2, spawnInterval: () => 0.1, hpMultiplier: () => 1,
+    firstDelay: Infinity, breakDuration: 1, zombieCount: () => 2, spawnInterval: () => 0.1, hpMultiplier: () => 1, speedMultiplier: () => 1,
     spawnTable: [{ zombie: dummy(), weight: 1, fromWave: 1 }], boss: { zombie: dummy({ id: 'boss' }), everyWaves: 2 },
   },
-  chests: { firstDelay: Infinity, interval: 1, maxOnMap: 2 },
+  chests: { firstDelay: Infinity, interval: 1, chance: 1, maxOnMap: 2 },
   powerUps: [boost()],
   perks: [],
   ...over,

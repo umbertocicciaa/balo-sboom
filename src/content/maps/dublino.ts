@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 
 /** Dublino: il Liffey con i suoi ponti, case georgiane, pub, lo Spire e un parco. */
 export const dublino: MapDefinition = {

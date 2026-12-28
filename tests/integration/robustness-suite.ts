@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
-import { isFree } from '../../src/domain/math/collision';
+import { isFree } from '../../src/domain/survival/navigation/collision';
 import { Rng } from '../../src/domain/math/rng';
-import { changeCharacter } from '../../src/domain/model/actions';
-import { createWorld } from '../../src/domain/model/world';
+import { changeCharacter } from '../../src/domain/survival/model/actions';
+import { createWorld } from '../../src/domain/survival/model/world';
 import { combinations, play } from './simulate';
 
 const { characters, rules } = content;

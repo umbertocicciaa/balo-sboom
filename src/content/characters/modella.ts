@@ -1,7 +1,7 @@
-import { coneBlast } from '../../domain/abilities/cone-blast';
-import { knockback } from '../../domain/hit-effects/knockback';
-import { splash } from '../../domain/hit-effects/splash';
-import type { CharacterDefinition } from '../../domain/model/definitions';
+import { coneBlast } from '../../domain/survival/abilities/cone-blast';
+import { knockback } from '../../domain/survival/hit-effects/knockback';
+import { splash } from '../../domain/survival/hit-effects/splash';
+import type { CharacterDefinition } from '../../domain/survival/model/definitions';
 
 export const modella: CharacterDefinition = {
   id: 'modella',

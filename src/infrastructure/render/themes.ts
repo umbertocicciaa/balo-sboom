@@ -114,3 +114,19 @@ export const themes: Readonly<Record<string, Theme>> = {
     },
   },
 };
+
+export function themeById(id: string): Theme {
+  const theme = themes[id];
+  if (!theme) throw new Error(`Tema mancante: "${id}" (registralo in render/themes.ts)`);
+  return theme;
+}
+
+export function createGround(target: Ctx, theme: Theme): CanvasPattern {
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = TILE;
+  const ctx = tile.getContext('2d')!;
+  ctx.fillStyle = theme.ground;
+  ctx.fillRect(0, 0, TILE, TILE);
+  theme.paint(ctx);
+  return target.createPattern(tile, 'repeat')!;
+}

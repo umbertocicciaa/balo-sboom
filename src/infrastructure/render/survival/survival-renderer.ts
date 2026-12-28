@@ -1,0 +1,212 @@
+import type { RendererPort } from '../../../application/ports';
+import type { Vec2 } from '../../../domain/math/vec2';
+import type { Obstacle } from '../../../domain/scenery';
+import { nextCost } from '../../../domain/survival/model/shop';
+import type { GameEvent } from '../../../domain/survival/model/events';
+import type { World } from '../../../domain/survival/model/world';
+import { Camera } from './camera';
+import { Effects } from '../effects';
+import type { Bitmap } from '../sprite-cache';
+import { blit, obstacleById, spriteById, SpriteCache } from '../sprite-cache';
+import type { Ctx } from '../sprites/sprite';
+import { INK, line } from '../sprites/sprite';
+import type { CanvasSurface } from '../surface';
+import { prefersReducedMotion } from '../surface';
+import type { Theme } from '../themes';
+import { createGround, themeById } from '../themes';
+import { showSurvivalEvent } from './survival-effects';
+
+interface Drawable {
+  y: number;
+  draw: () => void;
+}
+
+export class SurvivalRenderer implements RendererPort<World, GameEvent> {
+  private readonly ctx: Ctx;
+  private readonly camera = new Camera();
+  private readonly cache = new SpriteCache();
+  private readonly effects = new Effects(prefersReducedMotion);
+  private readonly drawables: Drawable[] = [];
+  private ground: { theme: Theme; pattern: CanvasPattern } | undefined;
+  private walkTime = 0;
+  private playerPosition: Vec2 = { x: 0, y: 0 };
+  private hurt = 0;
+
+  constructor(private readonly surface: CanvasSurface) {
+    this.ctx = surface.ctx;
+  }
+
+  /** Posizione del giocatore in pixel CSS, per mirare col mouse. */
+  playerOnScreen(): Vec2 {
+    return this.camera.toScreen(this.playerPosition);
+  }
+
+  startMatch(world: World): void {
+    this.effects.clear();
+    this.walkTime = this.hurt = 0;
+    const theme = themeById(world.map.theme);
+    this.ground = { theme, pattern: createGround(this.ctx, theme) };
+  }
+
+  handle(event: GameEvent): void {
+    if (event.type === 'playerHit') this.hurt = 0.35;
+    showSurvivalEvent(this.effects, event);
+  }
+
+  render(world: World, alpha: number, frameTime: number): void {
+    const { ctx, camera, surface } = this;
+    const { player, map } = world;
+    camera.resize(surface.width, surface.height);
+    this.playerPosition = lerp(player, alpha);
+    camera.follow(this.playerPosition, map.width, map.height);
+    if (player.moving) this.walkTime += frameTime;
+
+    const zoom = camera.scale * surface.pixelRatio;
+    this.cache.setScale(zoom);
+    const { shake } = this.effects;
+    const shakeX = (Math.random() - 0.5) * shake;
+    const shakeY = (Math.random() - 0.5) * shake;
+    ctx.setTransform(zoom, 0, 0, zoom, (shakeX - camera.x) * zoom, (shakeY - camera.y) * zoom);
+
+    this.drawGround(world);
+    this.collectDrawables(world, alpha);
+    this.drawables.sort((a, b) => a.y - b.y);
+    for (const d of this.drawables) d.draw();
+    this.drawProjectiles(world, alpha);
+    this.effects.draw(ctx, frameTime);
+    this.hurt = Math.max(0, this.hurt - frameTime);
+    this.drawScreenOverlay(world);
+  }
+
+  private drawGround({ map }: World): void {
+    const { ctx, camera, ground } = this;
+    if (!ground) return;
+    ctx.fillStyle = ground.theme.outside;
+    ctx.fillRect(camera.x - 20, camera.y - 20, camera.viewWidth + 40, camera.viewHeight + 40);
+    ctx.fillStyle = ground.pattern;
+    ctx.fillRect(0, 0, map.width, map.height);
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = INK;
+    ctx.strokeRect(-5, -5, map.width + 10, map.height + 10);
+    for (const d of map.decorations ?? []) this.drawObstacle(d);
+    for (const o of map.obstacles) if (obstacleById(o.sprite).flat) this.drawObstacle(o);
+  }
+
+  private collectDrawables(world: World, alpha: number): void {
+    const { drawables } = this;
+    drawables.length = 0;
+    for (const o of world.map.obstacles) {
+      if (!obstacleById(o.sprite).flat) drawables.push({ y: o.y, draw: () => this.drawObstacle(o) });
+    }
+    for (const m of world.machines) {
+      drawables.push({ y: m.y, draw: () => this.blit(this.cache.get(m.perk.sprite), m.x, m.y) });
+    }
+    for (const c of world.chests) {
+      drawables.push({ y: c.y, draw: () => this.blit(this.cache.get('chest'), c.x, c.y + Math.sin(world.time * 4) * 3) });
+    }
+    for (const z of world.zombies.active) {
+      const { x, y } = lerp(z, alpha);
+      if (!this.isVisible(x, y, 100)) continue;
+      drawables.push({
+        y,
+        draw: () => {
+          const { definition, speed, age, id } = z;
+          this.blit(this.cache.get(definition.sprite, age * (speed / 45) + id * 0.37, z.hitFlash > 0), x, y, x > world.player.x);
+          if (z.hp < z.maxHp && definition.hp > 100) this.drawHealthBar(x, y - definition.radius * 2.4, definition.radius * 2, z.hp / z.maxHp);
+        },
+      });
+    }
+    drawables.push({ y: this.playerPosition.y, draw: () => this.drawPlayer(world) });
+  }
+
+  private drawPlayer({ player, time }: World): void {
+    const { x, y } = this.playerPosition;
+    const { ctx } = this;
+    const facesLeft = Math.cos(player.aimAngle) < 0;
+    if (player.hp <= 0) {
+      ctx.save();
+      ctx.translate(x, y + 10);
+      ctx.rotate(-Math.PI / 2);
+      this.blit(this.cache.get(player.character.sprite), 0, 0);
+      ctx.restore();
+      return;
+    }
+    // Lampeggia finché è invulnerabile.
+    ctx.globalAlpha = player.invulnerable > 0 && Math.floor(time * 16) % 2 === 0 ? 0.45 : 1;
+    this.blit(this.cache.get(player.character.sprite, player.moving ? this.walkTime * 2.4 : 0), x, y, facesLeft);
+    ctx.globalAlpha = 1;
+  }
+
+  private drawProjectiles({ projectiles, time }: World, alpha: number): void {
+    const { ctx } = this;
+    for (const p of projectiles.active) {
+      const { x, y } = lerp(p, alpha);
+      if (!this.isVisible(x, y, 30)) continue;
+      ctx.save();
+      ctx.translate(x, y);
+      const { motion } = spriteById(p.definition.sprite);
+      if (motion === 'spin') ctx.rotate(time * 11 * (p.vx < 0 ? -1 : 1));
+      else if (motion !== 'upright') ctx.rotate(Math.atan2(p.vy, p.vx));
+      if (motion === 'flying' && p.vx < 0) ctx.scale(1, -1);
+      this.blit(this.cache.get(p.definition.sprite, time * 4), 0, 0);
+      ctx.restore();
+    }
+  }
+
+  private drawHealthBar(x: number, y: number, width: number, ratio: number): void {
+    const { ctx } = this;
+    ctx.fillStyle = INK;
+    ctx.fillRect(x - width / 2 - 2, y - 2, width + 4, 10);
+    ctx.fillStyle = '#e23e57';
+    ctx.fillRect(x - width / 2, y, width * Math.max(0, ratio), 6);
+  }
+
+  private drawScreenOverlay(world: World): void {
+    this.surface.toScreenSpace();
+    const { player, machines, chests, coins } = world;
+    this.drawArrow(chests, '#ffc42e', 0.32);
+    this.drawArrow(machines.filter(({ perk }) => coins >= (nextCost(player, perk) ?? Infinity)), '#9bd13c', 0.4);
+    if (this.hurt > 0) this.surface.tint(`rgba(226, 62, 87, ${this.hurt * 0.7})`);
+  }
+
+  /** Freccia verso l'obiettivo più vicino, se non è già visibile. Gialla: chest. Verde: un acquisto alla tua portata. */
+  private drawArrow(targets: readonly Vec2[], color: string, distance: number): void {
+    const { ctx, camera } = this;
+    const from = this.playerPosition;
+    let nearest: Vec2 | undefined;
+    let best = Infinity;
+    for (const c of targets) {
+      const d = Math.hypot(c.x - from.x, c.y - from.y);
+      if (d < best) [best, nearest] = [d, c];
+    }
+    if (!nearest || this.isVisible(nearest.x, nearest.y, -10)) return;
+    const start = camera.toScreen(from);
+    const angle = Math.atan2(nearest.y - from.y, nearest.x - from.x);
+    const reach = Math.min(camera.viewWidth, camera.viewHeight) * camera.scale * distance;
+    ctx.save();
+    ctx.translate(start.x + Math.cos(angle) * reach, start.y + Math.sin(angle) * reach);
+    ctx.rotate(angle);
+    line(ctx, 11, INK, -9, -11, 5, 0, -9, 11);
+    line(ctx, 6, color, -9, -11, 5, 0, -9, 11);
+    ctx.restore();
+  }
+
+  private drawObstacle(o: Obstacle): void {
+    const halfExtent = (o.shape === 'rect' ? Math.max(o.width, o.height) / 2 : o.radius) + obstacleById(o.sprite).margin;
+    if (this.isVisible(o.x, o.y, halfExtent)) this.blit(this.cache.getObstacle(o), o.x, o.y);
+  }
+
+  private blit(bitmap: Bitmap, x: number, y: number, flip = false): void {
+    blit(this.ctx, bitmap, x, y, flip);
+  }
+
+  private isVisible(x: number, y: number, margin: number): boolean {
+    const { camera } = this;
+    return x > camera.x - margin && y > camera.y - margin && x < camera.x + camera.viewWidth + margin && y < camera.y + camera.viewHeight + margin;
+  }
+}
+
+const lerp = (e: { x: number; y: number; prevX: number; prevY: number }, t: number): Vec2 => ({
+  x: e.prevX + (e.x - e.prevX) * t,
+  y: e.prevY + (e.y - e.prevY) * t,
+});

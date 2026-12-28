@@ -1,5 +1,5 @@
-import { nextCost } from '../src/domain/model/shop';
-import type { World } from '../src/domain/model/world';
+import { nextCost } from '../src/domain/survival/model/shop';
+import type { World } from '../src/domain/survival/model/world';
 
 /** Giocatore automatico: scappa dal branco, gira attorno al centro e raccoglie le chest e spende le monete ai distributori. */
 export function botIntent(world: World): void {

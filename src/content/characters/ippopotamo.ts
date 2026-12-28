@@ -1,6 +1,6 @@
-import { selfBuff } from '../../domain/abilities/self-buff';
-import { knockback } from '../../domain/hit-effects/knockback';
-import type { CharacterDefinition } from '../../domain/model/definitions';
+import { selfBuff } from '../../domain/survival/abilities/self-buff';
+import { knockback } from '../../domain/survival/hit-effects/knockback';
+import type { CharacterDefinition } from '../../domain/survival/model/definitions';
 
 export const ippopotamo: CharacterDefinition = {
   id: 'ippopotamo',

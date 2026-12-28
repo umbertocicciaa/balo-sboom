@@ -1,7 +1,7 @@
-import { coneBlast } from '../../domain/abilities/cone-blast';
-import { slow } from '../../domain/hit-effects/slow';
-import { splash } from '../../domain/hit-effects/splash';
-import type { CharacterDefinition } from '../../domain/model/definitions';
+import { coneBlast } from '../../domain/survival/abilities/cone-blast';
+import { slow } from '../../domain/survival/hit-effects/slow';
+import { splash } from '../../domain/survival/hit-effects/splash';
+import type { CharacterDefinition } from '../../domain/survival/model/definitions';
 
 export const naso: CharacterDefinition = {
   id: 'naso',

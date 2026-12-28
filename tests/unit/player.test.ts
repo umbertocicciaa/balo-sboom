@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isFree } from '../../src/domain/math/collision';
-import { applyPowerUp, changeCharacter, damagePlayer, healPlayer } from '../../src/domain/model/actions';
-import { spawnZombie } from '../../src/domain/model/world';
-import { playerAbility } from '../../src/domain/systems/player-ability';
-import { playerMovement } from '../../src/domain/systems/player-movement';
-import { playerWeapon } from '../../src/domain/systems/player-weapon';
-import { powerUpTimers } from '../../src/domain/systems/power-up-timers';
+import { isFree } from '../../src/domain/survival/navigation/collision';
+import { applyPowerUp, changeCharacter, damagePlayer, healPlayer } from '../../src/domain/survival/model/actions';
+import { spawnZombie } from '../../src/domain/survival/model/world';
+import { playerAbility } from '../../src/domain/survival/systems/player-ability';
+import { playerMovement } from '../../src/domain/survival/systems/player-movement';
+import { playerWeapon } from '../../src/domain/survival/systems/player-weapon';
+import { powerUpTimers } from '../../src/domain/survival/systems/power-up-timers';
 import { boost, dart, dummy, eventsOf, field, hero, world } from '../helpers';
 
 describe('movimento', () => {

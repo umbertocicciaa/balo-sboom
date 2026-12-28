@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 
 /** Il lungomare di Siderno: palazzine, palme, lidi, barche e lo Ionio. */
 export const siderno: MapDefinition = {

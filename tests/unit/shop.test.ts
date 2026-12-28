@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { toHudView } from '../../src/application/hud-view';
-import { applyPowerUp, changeCharacter, damagePlayer, damageZombie, healPlayer } from '../../src/domain/model/actions';
-import type { PerkDefinition } from '../../src/domain/model/definitions';
-import { maxHpOf } from '../../src/domain/model/modifiers';
-import type { World } from '../../src/domain/model/world';
-import { spawnZombie } from '../../src/domain/model/world';
-import { perkShop } from '../../src/domain/systems/perk-shop';
-import { playerAbility } from '../../src/domain/systems/player-ability';
+import { toHudView } from '../../src/application/survival/hud-view';
+import { applyPowerUp, changeCharacter, damagePlayer, damageZombie, healPlayer } from '../../src/domain/survival/model/actions';
+import type { PerkDefinition } from '../../src/domain/survival/model/definitions';
+import { maxHpOf } from '../../src/domain/survival/model/modifiers';
+import type { World } from '../../src/domain/survival/model/world';
+import { spawnZombie } from '../../src/domain/survival/model/world';
+import { perkShop } from '../../src/domain/survival/systems/perk-shop';
+import { playerAbility } from '../../src/domain/survival/systems/player-ability';
 import { boost, dummy, eventsOf, field, hero, perk, quietRules, world } from '../helpers';
 
 /** Il giocatore parte accanto all'unico distributore. */

@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 
 /** Capri: la Piazzetta con la torre dell'orologio, i limoni, la Grotta Azzurra e i Faraglioni. */
 export const capri: MapDefinition = {

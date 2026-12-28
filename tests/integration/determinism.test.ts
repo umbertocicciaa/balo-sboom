@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { content } from '../../src/content';
-import type { World } from '../../src/domain/model/world';
-import { createWorld } from '../../src/domain/model/world';
+import type { World } from '../../src/domain/survival/model/world';
+import { createWorld } from '../../src/domain/survival/model/world';
 import { botIntent } from '../bot';
 import { play } from './simulate';
 

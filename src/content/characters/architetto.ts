@@ -1,6 +1,6 @@
-import { radialBurst } from '../../domain/abilities/radial-burst';
-import { knockback } from '../../domain/hit-effects/knockback';
-import type { CharacterDefinition, ProjectileDefinition } from '../../domain/model/definitions';
+import { radialBurst } from '../../domain/survival/abilities/radial-burst';
+import { knockback } from '../../domain/survival/hit-effects/knockback';
+import type { CharacterDefinition, ProjectileDefinition } from '../../domain/survival/model/definitions';
 
 const pencil: ProjectileDefinition = {
   sprite: 'pencil',

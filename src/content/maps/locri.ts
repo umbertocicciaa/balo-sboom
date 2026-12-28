@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 
 /** Il parco archeologico di Locri Epizefiri: tempio, teatro greco e ulivi. */
 export const locri: MapDefinition = {

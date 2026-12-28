@@ -1,6 +1,6 @@
-import { coneBlast } from '../../domain/abilities/cone-blast';
-import { slow } from '../../domain/hit-effects/slow';
-import type { CharacterDefinition } from '../../domain/model/definitions';
+import { coneBlast } from '../../domain/survival/abilities/cone-blast';
+import { slow } from '../../domain/survival/hit-effects/slow';
+import type { CharacterDefinition } from '../../domain/survival/model/definitions';
 
 export const snitch: CharacterDefinition = {
   id: 'snitch',

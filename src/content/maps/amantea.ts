@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 
 /** Amantea: il castello e la torre sopra al borgo, il Parco della Grotta e la spiaggia sul Tirreno. */
 export const amantea: MapDefinition = {

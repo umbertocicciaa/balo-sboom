@@ -1,6 +1,6 @@
-import { damageZombie, healPlayer } from '../../domain/model/actions';
-import { maxHpOf } from '../../domain/model/modifiers';
-import type { PowerUpDefinition } from '../../domain/model/definitions';
+import { damageZombie, healPlayer } from '../../domain/survival/model/actions';
+import { maxHpOf } from '../../domain/survival/model/modifiers';
+import type { PowerUpDefinition } from '../../domain/survival/model/definitions';
 
 export const powerUps: readonly PowerUpDefinition[] = [
   { id: 'double-ammo', name: '{ammo} x2', icon: '✌️', weight: 5, duration: 15, modifiers: { projectileCount: 2 } },

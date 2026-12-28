@@ -1,4 +1,4 @@
-import type { MapDefinition } from '../../domain/model/definitions';
+import type { MapDefinition } from '../../domain/survival/model/definitions';
 import { amantea } from './amantea';
 import { capri } from './capri';
 import { dublino } from './dublino';

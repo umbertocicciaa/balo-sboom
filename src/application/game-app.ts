@@ -1,85 +1,68 @@
-import type { GameContent } from '../domain/model/content';
-import { changeCharacter } from '../domain/model/actions';
-import type { World } from '../domain/model/world';
-import { createWorld } from '../domain/model/world';
-import { stepWorld } from '../domain/systems/pipeline';
 import { GameLoop } from './game-loop';
-import { toHudView } from './hud-view';
-import type { AudioPort, FrameScheduler, InputPort, RendererPort, SaveData, Screen, StoragePort, UiPort } from './ports';
+import type { GameMode, Match, MatchResult, Selection, SetupSlot } from './game-mode';
+import { findOrFirst } from './game-mode';
+import type { AudioPort, FrameScheduler, SaveData, Screen, StoragePort, UiPort } from './ports';
 
 export interface GameAppDependencies {
-  readonly content: GameContent;
-  readonly renderer: RendererPort;
-  readonly input: InputPort;
-  readonly audio: AudioPort;
+  readonly modes: readonly GameMode[];
+  readonly audio: Pick<AudioPort, 'setMuted'>;
   readonly storage: StoragePort;
   readonly ui: UiPort;
   readonly scheduler: FrameScheduler;
-  readonly createSeed: () => number;
 }
 
-/** Il tempo per vedere la caduta prima della schermata finale. */
-const DEATH_DELAY = 0.9;
-
-/** Coordina una partita: menu, gioco, pausa, cambio personaggio, fine. */
+/** Guida il giocatore fra le schermate: modalità, scelte, partita, risultato. Non conosce le regole di nessun gioco. */
 export class GameApp {
   private readonly loop: GameLoop;
   private readonly save: SaveData;
-  private screen: Screen = { name: 'menu' };
-  private world: World | undefined;
-  private deathTimer = 0;
+  private screen: Screen = { name: 'home' };
+  private mode: GameMode;
+  private match: Match | undefined;
 
   constructor(private readonly deps: GameAppDependencies) {
-    const { content, storage, scheduler } = deps;
-    const stored = storage.load();
-    this.save = {
-      bestScore: stored.bestScore ?? 0,
-      muted: stored.muted ?? false,
-      // Un salvataggio può citare contenuti che non esistono più.
-      characterId: find(content.characters, stored.characterId).id,
-      mapId: find(content.maps, stored.mapId).id,
-    };
-    this.loop = new GameLoop(scheduler, (dt) => this.step(dt), (alpha, time) => this.render(alpha, time));
+    const { modes, storage, scheduler } = deps;
+    const { muted = false, selections = {}, records = {} } = storage.load();
+    this.save = { muted, selections: { ...selections }, records: { ...records } };
+    this.mode = findOrFirst(modes, undefined);
+    this.loop = new GameLoop(scheduler, (dt) => this.step(dt), (alpha, time) => this.match?.render(alpha, time));
   }
 
   get currentScreen(): Screen['name'] {
     return this.screen.name;
   }
 
-  get currentWorld(): Readonly<World> | undefined {
-    return this.world;
-  }
-
   boot(): void {
     this.deps.audio.setMuted(this.save.muted);
-    this.show({ name: 'menu' });
+    this.show({ name: 'home' });
   }
 
-  selectMap(id: string): void {
-    this.save.mapId = find(this.deps.content.maps, id).id;
-    this.persistAndRefresh();
+  openMode(id: string): void {
+    if (this.screen.name !== 'home') return;
+    this.mode = findOrFirst(this.deps.modes, id);
+    this.show({ name: 'setup' });
   }
 
-  /** Prima della partita sceglie, durante la partita sostituisce al volo. */
-  selectCharacter(id: string): void {
-    const character = find(this.deps.content.characters, id);
-    this.save.characterId = character.id;
-    this.persistAndRefresh();
-    if (!this.world || this.screen.name === 'menu' || this.screen.name === 'gameover') return;
-    changeCharacter(this.world, character);
+  /** Prima della partita sceglie; durante la partita sostituisce al volo, se la modalità lo permette. */
+  choose(slotId: string, optionId: string): void {
+    const slot = this.mode.slots.find((s) => s.id === slotId);
+    if (!slot?.options.some((o) => o.id === optionId)) return;
+    this.save.selections[this.keyOf(slot)] = optionId;
+    this.persist();
+    if (this.match && slotId === this.mode.swapSlot) this.match.swap?.(optionId);
     if (this.screen.name === 'choosing') this.resume();
+    else this.refresh();
+  }
+
+  /** Scambio rapido da tastiera: l'ennesima opzione dello slot che si può cambiare in partita. */
+  quickSwap(index: number): void {
+    const slot = this.mode.slots.find((s) => s.id === this.mode.swapSlot);
+    const option = slot?.options[index];
+    if (slot && option && this.screen.name === 'playing') this.choose(slot.id, option.id);
   }
 
   startMatch(): void {
-    const { content, renderer, createSeed } = this.deps;
-    this.world = createWorld({
-      map: find(content.maps, this.save.mapId),
-      character: find(content.characters, this.save.characterId),
-      rules: content.rules,
-      seed: createSeed(),
-    });
-    this.deathTimer = 0;
-    renderer.startMatch(this.world);
+    if (this.screen.name !== 'setup' && this.screen.name !== 'gameover') return;
+    this.match = this.mode.start(this.selection());
     this.play();
   }
 
@@ -87,96 +70,98 @@ export class GameApp {
     this.suspend('paused');
   }
 
-  openCharacterChooser(): void {
-    this.suspend('choosing');
+  openChooser(): void {
+    if (this.mode.swapSlot) this.suspend('choosing');
   }
 
   resume(): void {
     if (this.screen.name === 'paused' || this.screen.name === 'choosing') this.play();
   }
 
-  quitToMenu(): void {
-    this.loop.stop();
-    this.world = undefined;
-    this.show({ name: 'menu' });
+  /** Torna alle scelte della modalità corrente. */
+  quitToSetup(): void {
+    this.leaveMatch();
+    this.show({ name: 'setup' });
+  }
+
+  goHome(): void {
+    this.leaveMatch();
+    this.show({ name: 'home' });
   }
 
   toggleMute(): void {
     this.save.muted = !this.save.muted;
     this.deps.audio.setMuted(this.save.muted);
-    this.persistAndRefresh();
+    this.persist();
+    this.refresh();
   }
 
   /** Ridisegna il fotogramma fermo, ad esempio quando si ruota il telefono in pausa. */
   redraw(): void {
-    if (this.world && !this.loop.running) this.render(1, 0);
+    if (!this.loop.running) this.match?.render(1, 0);
   }
 
   private play(): void {
-    this.deps.input.reset();
+    this.match?.setActive(true);
     this.show({ name: 'playing' });
     this.loop.start();
   }
 
   private suspend(name: 'paused' | 'choosing'): void {
-    if (this.screen.name !== 'playing' || !this.world || this.world.player.hp <= 0) return;
-    this.loop.stop();
+    if (this.screen.name !== 'playing' || !this.match?.pausable) return;
+    this.halt();
     this.show({ name });
   }
 
-  private step(dt: number): void {
-    const { world } = this;
-    if (!world) return;
-    this.deps.input.sample(world.intent);
-    stepWorld(world, dt);
-    this.publishEvents(world);
-    if (world.player.hp > 0) return;
-    this.deathTimer += dt;
-    if (this.deathTimer >= DEATH_DELAY) this.finish(world);
-  }
-
-  private publishEvents(world: World): void {
-    const { renderer, audio, ui } = this.deps;
-    for (const event of world.events) {
-      renderer.handle(event);
-      audio.handle(event);
-      ui.handle(event, world.player.character);
-    }
-    world.events.length = 0;
-  }
-
-  private render(alpha: number, frameTime: number): void {
-    if (!this.world) return;
-    this.deps.renderer.render(this.world, alpha, frameTime);
-    this.deps.ui.updateHud(toHudView(this.world));
-  }
-
-  private finish({ score, kills, wave, time }: World): void {
+  private halt(): void {
     this.loop.stop();
-    const isRecord = score > this.save.bestScore;
-    if (isRecord) this.save.bestScore = score;
-    this.persist();
-    this.show({ name: 'gameover', result: { score, kills, wave: wave.number, time, isRecord } });
+    this.match?.setActive(false);
+  }
+
+  private leaveMatch(): void {
+    this.halt();
+    this.match = undefined;
+  }
+
+  private step(dt: number): void {
+    const result = this.match?.step(dt);
+    if (result) this.finish(result);
+  }
+
+  private finish(result: MatchResult): void {
+    this.halt();
+    const isRecord = result.score > (this.save.records[this.mode.id] ?? 0);
+    if (isRecord) {
+      this.save.records[this.mode.id] = result.score;
+      this.persist();
+    }
+    this.show({ name: 'gameover', result, isRecord });
+  }
+
+  private selection(): Selection {
+    return Object.fromEntries(
+      this.mode.slots.map((slot) => {
+        const saved = slot.options.find((o) => o.id === this.save.selections[this.keyOf(slot)]);
+        return [slot.id, (saved ?? findOrFirst(slot.options, slot.defaultId)).id];
+      }),
+    );
+  }
+
+  private keyOf(slot: SetupSlot): string {
+    return `${this.mode.id}.${slot.id}`;
   }
 
   private show(screen: Screen): void {
     this.screen = screen;
-    this.deps.ui.show(screen, this.save);
+    this.refresh();
   }
 
-  private persistAndRefresh(): void {
-    this.persist();
-    this.deps.ui.show(this.screen, this.save);
+  private refresh(): void {
+    const { screen, mode, save, deps } = this;
+    deps.ui.show({ screen, mode, modes: deps.modes, selection: this.selection(), records: save.records, muted: save.muted });
   }
 
   private persist(): void {
-    this.deps.storage.save({ ...this.save });
+    this.deps.storage.save(structuredClone(this.save));
   }
-}
-
-/** Cerca per id, con il primo elemento come ripiego. */
-function find<T extends { readonly id: string }>(items: readonly T[], id: string | undefined): T {
-  const found = items.find((i) => i.id === id) ?? items[0];
-  if (!found) throw new Error('Nessun contenuto disponibile');
-  return found;
 }

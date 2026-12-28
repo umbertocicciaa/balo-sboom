@@ -1,42 +1,69 @@
 import '@fontsource/lilita-one/latin-400.css';
 import './style.css';
 import { GameApp } from './application/game-app';
+import { FightMode } from './application/fight/fight-mode';
+import { SurvivalMode } from './application/survival/survival-mode';
 import { content } from './content';
+import { fightContent } from './content/fight';
+import { idleFightIntent } from './domain/fight/model/intent';
+import { idleIntent } from './domain/survival/model/entities';
+import { fightTones } from './infrastructure/audio/fight/tones';
+import { survivalTones } from './infrastructure/audio/survival/tones';
 import { WebAudio } from './infrastructure/audio/web-audio';
 import { CompositeInput } from './infrastructure/input/composite';
-import { KeyboardMouseInput } from './infrastructure/input/keyboard-mouse';
-import { TouchInput } from './infrastructure/input/touch';
-import { CanvasRenderer } from './infrastructure/render/canvas-renderer';
+import { FightKeyboardInput } from './infrastructure/input/fight/keyboard';
+import { FightTouchInput } from './infrastructure/input/fight/touch';
+import { KeyboardMouseInput } from './infrastructure/input/survival/keyboard-mouse';
+import { TouchInput } from './infrastructure/input/survival/touch';
+import { FightRenderer } from './infrastructure/render/fight/fight-renderer';
+import { CanvasSurface } from './infrastructure/render/surface';
+import { SurvivalRenderer } from './infrastructure/render/survival/survival-renderer';
 import { LocalSaveStorage } from './infrastructure/storage/local-storage';
 import { byId } from './infrastructure/ui/dom';
 import { DomUi } from './infrastructure/ui/dom-ui';
+import { FightHud } from './infrastructure/ui/fight/fight-hud';
+import { SurvivalHud } from './infrastructure/ui/survival/survival-hud';
+import { Toast } from './infrastructure/ui/toast';
 
 /* Composition root: l'unico file che conosce tutte le implementazioni concrete e le collega. */
 
 const canvas = byId<HTMLCanvasElement>('game');
-const renderer = new CanvasRenderer(canvas);
+const surface = new CanvasSurface(canvas);
+const toast = new Toast();
+const audio = new WebAudio({ ...survivalTones, ...fightTones });
+const createSeed = (): number => Math.floor(Math.random() * 2 ** 32);
 
-const app: GameApp = new GameApp({
-  content,
-  renderer,
-  input: new CompositeInput([
+function survival(): SurvivalMode {
+  const renderer = new SurvivalRenderer(surface);
+  const input = new CompositeInput(idleIntent, [
     new KeyboardMouseInput(canvas, () => renderer.playerOnScreen()),
     new TouchInput(canvas, byId('sticks'), byId('ability'), byId('buy')),
-  ]),
-  audio: new WebAudio(),
+  ]);
+  return new SurvivalMode({ content, renderer, input, hud: new SurvivalHud(toast), audio, createSeed });
+}
+
+function fight(): FightMode {
+  const input = new CompositeInput(idleFightIntent, [new FightTouchInput(canvas, byId('sticks'), byId('fight-pad')), new FightKeyboardInput()]);
+  return new FightMode({ content: fightContent, renderer: new FightRenderer(surface), input, hud: new FightHud(toast), audio, createSeed });
+}
+
+const app: GameApp = new GameApp({
+  // L'ordine è quello mostrato nella home.
+  modes: [survival(), fight()],
+  audio,
   storage: new LocalSaveStorage(() => localStorage),
-  ui: new DomUi(content, {
-    selectCharacter: (id) => app.selectCharacter(id),
-    selectMap: (id) => app.selectMap(id),
+  ui: new DomUi(toast, {
+    openMode: (id) => app.openMode(id),
+    choose: (slotId, optionId) => app.choose(slotId, optionId),
     start: () => app.startMatch(),
     pause: () => app.pause(),
     resume: () => app.resume(),
-    openChooser: () => app.openCharacterChooser(),
-    quit: () => app.quitToMenu(),
+    openChooser: () => app.openChooser(),
+    quit: () => app.quitToSetup(),
+    home: () => app.goHome(),
     toggleMute: () => app.toggleMute(),
   }),
   scheduler: { request: (cb) => requestAnimationFrame(cb), cancel: (handle) => cancelAnimationFrame(handle) },
-  createSeed: () => Math.floor(Math.random() * 2 ** 32),
 });
 
 addEventListener('keydown', (e) => {
@@ -44,13 +71,13 @@ addEventListener('keydown', (e) => {
   const playing = app.currentScreen === 'playing';
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (playing) app.pause();
+    else if (app.currentScreen === 'setup') app.goHome();
     else app.resume();
   } else if (playing && e.code === 'KeyC') {
-    app.openCharacterChooser();
+    app.openChooser();
   } else if (playing && /^Digit[0-9]$/.test(e.code)) {
     // Come sulla tastiera: 1, 2, ... 9 e poi 0 per il decimo.
-    const character = content.characters[(Number(e.code.slice(5)) + 9) % 10];
-    if (character) app.selectCharacter(character.id);
+    app.quickSwap((Number(e.code.slice(5)) + 9) % 10);
   } else if (playing && (e.code === 'Space' || e.code.startsWith('Arrow'))) {
     e.preventDefault();
   }
@@ -61,7 +88,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) app.pause();
 });
 new ResizeObserver(() => {
-  renderer.resize();
+  surface.resize();
   app.redraw();
 }).observe(canvas);
 // iOS: niente zoom con due dita né menu contestuale durante il gioco.

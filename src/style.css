@@ -29,7 +29,7 @@ html, body {
 }
 
 #game { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-body[data-screen='menu'] #game { visibility: hidden; }
+body:is([data-screen='home'], [data-screen='setup']) #game { visibility: hidden; }
 
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
@@ -49,14 +49,14 @@ button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 .panel > :last-child { margin-bottom: auto; }
 
 /* Carta da progetto: il tavolo da disegno dell'Architetto. */
-#menu {
+.blueprint {
   color: #fff;
   background:
     linear-gradient(var(--blueprint-line) 1px, transparent 1px) 0 0 / 100% 28px,
     linear-gradient(90deg, var(--blueprint-line) 1px, transparent 1px) 0 0 / 28px 100%,
     var(--blueprint);
 }
-#menu header { text-align: center; }
+#home header { text-align: center; }
 h1 {
   font-size: clamp(44px, 11vmin, 92px);
   font-weight: 400;
@@ -66,11 +66,24 @@ h1 {
   paint-order: stroke fill;
 }
 h1 span { color: var(--snot); }
-h2 { font-size: 22px; font-weight: 400; }
-#best { margin-top: 6px; font-size: 18px; }
+h2 { font-size: 30px; font-weight: 400; line-height: 1.1; }
+h3 { margin-bottom: 8px; font-size: 22px; font-weight: 400; }
+#home header p { margin-top: 10px; font-size: 24px; }
+#best { font-size: 17px; }
 
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: min(980px, 100%); }
-.choices h2 { margin-bottom: 8px; }
+/* Una riga per modalità su telefono, affiancate appena c'è posto. */
+#modes { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; width: min(760px, 100%); }
+#modes .card { min-height: 150px; padding: 14px 16px; border-width: 4px; box-shadow: 0 6px 0 var(--ink); }
+#modes .card:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+#modes strong { margin-bottom: 4px; font-size: 27px; line-height: 1.05; }
+#modes .card-text > span { font-size: 15px; }
+#modes .card-icon { flex: none; width: 96px; font-size: 66px; line-height: 1; text-align: center; }
+#modes .card-text > :last-child { margin-top: 8px; font-weight: 700; }
+
+#setup header { display: flex; align-items: center; gap: 14px; width: min(980px, 100%); }
+.back { flex: none; width: 48px; height: 48px; font-size: 32px; line-height: 1; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; }
+#slots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: min(980px, 100%); }
+.slot { min-width: 0; }
 .cards { display: grid; gap: 10px; }
 .card {
   display: flex;
@@ -91,18 +104,32 @@ h2 { font-size: 22px; font-weight: 400; }
 .card-text > span + span { margin-top: 3px; }
 .card[aria-pressed='true'] { background: var(--pencil); box-shadow: 0 0 0 4px #fff; }
 
-/* Griglia dei personaggi: ritratto, nome e munizioni. */
-.roster { container-type: inline-size; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
-.places { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.places canvas { max-width: 100%; height: auto !important; }
-.places .tile strong { font-size: 17px; }
+/* La griglia dipende da cosa si sceglie: personaggi, luoghi o voci semplici. */
+.of-sprite { container-type: inline-size; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.of-scenery, .of-icon { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.of-scenery canvas { max-width: 100%; height: auto !important; }
+.card-icon { font-size: 34px; line-height: 1.3; }
 .tile { flex-direction: column; gap: 2px; min-height: 0; padding: 4px 2px 8px; text-align: center; }
 .tile .card-text { width: 100%; }
 .tile strong { font-size: clamp(11px, 2.6cqi, 16px); line-height: 1.1; }
 .tile .card-text > span { font-size: 12px; }
-#character-details { display: grid; gap: 4px; min-height: 84px; margin-top: 12px; font: 500 14px/1.35 system-ui, sans-serif; }
+:is(.of-scenery, .of-icon) .tile strong { font-size: 17px; }
+.details { display: grid; gap: 4px; min-height: 40px; margin-top: 12px; font: 500 14px/1.35 system-ui, sans-serif; }
 
-#menu footer { display: grid; justify-items: center; gap: 10px; text-align: center; }
+/* Le scelte scorrono, "Gioca" resta sempre sotto al pollice. */
+#setup { padding-bottom: 0; }
+#setup footer {
+  position: sticky;
+  bottom: -2px;
+  display: flex;
+  align-self: stretch;
+  justify-content: center;
+  gap: 12px;
+  margin-inline: calc(-16px - var(--left)) calc(-16px - var(--right));
+  padding: 10px 16px calc(12px + var(--bottom));
+  background: var(--blueprint);
+  border-top: 3px solid var(--ink);
+}
 .primary, .plain { min-height: 48px; border: 3px solid var(--ink); border-radius: 14px; }
 .primary {
   min-width: 220px;
@@ -114,24 +141,25 @@ h2 { font-size: 22px; font-weight: 400; }
 }
 .primary:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 .plain { min-width: 220px; padding: 8px 18px; font-size: 17px; color: var(--ink); background: var(--paper); }
-.help { max-width: 60ch; font: 500 14px/1.4 system-ui, sans-serif; }
+.help { max-width: 70ch; text-align: center; font: 500 14px/1.4 system-ui, sans-serif; }
 .help-touch { display: none; }
 
 .dialog { background: rgb(29 26 43 / 0.72); color: #fff; text-align: center; }
 .dialog h2 { font-size: 38px; }
-.dialog .cards { width: min(460px, 100%); }
+#result-record { padding: 4px 16px; font-size: 20px; color: var(--ink); background: var(--snot); border: 3px solid var(--ink); border-radius: 12px; }
+#chooser { width: min(460px, 100%); }
 #result-score { font-size: 72px; line-height: 1; color: var(--pencil); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; }
 #result-details { font-size: 18px; }
 
 /* ---- In partita ---- */
-#hud { position: fixed; inset: 0; pointer-events: none; }
-#hud button { pointer-events: auto; border: 3px solid var(--ink); background: var(--paper); }
+[data-hud] { position: fixed; inset: 0; pointer-events: none; }
+[data-hud] button { pointer-events: auto; border: 3px solid var(--ink); background: var(--paper); }
 .hud-left, .hud-right { position: absolute; top: calc(10px + var(--top)); display: flex; align-items: flex-start; gap: 10px; }
 .hud-left { left: calc(10px + var(--left)); }
 .hud-right { right: calc(10px + var(--right)); }
 #swap { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; }
-#pause { width: 50px; height: 50px; border-radius: 14px; display: flex; justify-content: center; align-items: center; gap: 6px; }
-#pause i { width: 6px; height: 20px; border-radius: 2px; background: var(--ink); }
+.pause { width: 50px; height: 50px; border-radius: 14px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.pause i { width: 6px; height: 20px; border-radius: 2px; background: var(--ink); }
 .hp { position: relative; width: clamp(110px, 30vw, 220px); height: 26px; overflow: hidden; background: #6b3140; border: 3px solid var(--ink); border-radius: 13px; }
 #hp-bar { height: 100%; background: var(--hurt); transform-origin: left; transition: transform 0.15s; }
 #hp-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: #fff; }
@@ -176,6 +204,48 @@ h2 { font-size: 22px; font-weight: 400; }
 .stick-knob { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); opacity: 0.9; }
 .stick-aim .stick-knob { background: var(--pencil); }
 
+/* ---- Uno contro uno ---- */
+.bout { position: absolute; top: calc(8px + var(--top)); left: calc(10px + var(--left)); right: calc(10px + var(--right)); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
+.bout-center { display: grid; justify-items: center; gap: 4px; }
+#fight-timer { min-width: 52px; font-size: 40px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; color: var(--pencil); -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.corner { position: relative; display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.corner-mirrored { flex-direction: row-reverse; }
+.corner-portrait { flex: none; display: grid; place-items: center; width: 52px; height: 52px; overflow: hidden; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; }
+.corner-mirrored .corner-portrait canvas { transform: scaleX(-1); }
+.corner-bars { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; }
+.corner-name, .corner-wins { color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+.corner-name { overflow: hidden; padding-inline: 3px; font-size: clamp(12.5px, 2.2vmin, 17px); font-weight: 400; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.corner-mirrored .corner-name { text-align: right; }
+.corner-row { display: flex; align-items: center; gap: 6px; }
+.corner-mirrored .corner-row { flex-direction: row-reverse; }
+.corner-wins { flex: none; font-size: 15px; line-height: 1; color: var(--pencil); }
+.corner-life, .corner-power { position: relative; overflow: hidden; background: #3a2b45; border: 3px solid var(--ink); border-radius: 9px; }
+.corner-life { height: 22px; }
+.corner-power { flex: 1; max-width: 300px; height: 13px; }
+.corner-bars i { position: absolute; inset: 0; transform-origin: right; }
+.corner-mirrored .corner-bars i { transform-origin: left; }
+.corner-hp { background: linear-gradient(var(--snot), #7cb524); }
+.corner-ghost { background: #ff8a6b; transition: transform 0.5s 0.35s; }
+.corner-power .corner-energy { background: #4aa9e8; transform-origin: left; }
+.corner-mirrored .corner-power .corner-energy { transform-origin: right; }
+.corner-energy.full { background: var(--pencil); }
+.corner-combo { position: absolute; top: 74px; left: 4px; font-size: clamp(22px, 5vmin, 34px); font-weight: 400; color: var(--pencil); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+.corner-mirrored .corner-combo { right: 4px; left: auto; }
+#fight-pad { position: absolute; right: calc(14px + var(--right)); bottom: calc(18px + var(--bottom)); display: none; grid-template-columns: repeat(2, 84px); gap: 10px; }
+#fight-pad button { height: 84px; font-size: 16px; color: var(--ink); border-radius: 50%; touch-action: none; }
+#fight-pad button:active { transform: scale(0.93); }
+#fight-pad [data-command='punch'] { background: #ff9f7a; }
+#fight-pad [data-command='kick'] { background: #7fc4f5; }
+#fight-pad :is([data-command='special'], [data-command='super']) { height: 62px; border-radius: 31px; background: #b9b3a0; }
+#fight-pad [data-command='special'].ready { background: var(--snot); }
+#fight-pad [data-command='super'].ready { background: var(--pencil); box-shadow: 0 0 0 4px #fff; }
+@media (any-pointer: coarse) { #fight-pad { display: grid; } }
+/* Telefono in orizzontale: una sola fila in basso, che non copre l'avversario. */
+@media (max-height: 500px) {
+  #fight-pad { grid-template-columns: repeat(4, 76px); align-items: end; bottom: calc(10px + var(--bottom)); }
+  #fight-pad button { height: 76px; font-size: 14px; }
+}
+
 #toast {
   position: fixed;
   top: 24%;
@@ -198,46 +268,31 @@ body:not([data-screen='playing']) #toast { visibility: hidden; }
   .help-keys, #buy kbd { display: none; }
 }
 @media (max-width: 640px) {
-  .choices { grid-template-columns: 1fr; gap: 14px; }
+  #slots { grid-template-columns: 1fr; gap: 14px; }
   /* In verticale il pulsante d'acquisto sta sopra a quello dell'abilità. */
   #buy { bottom: calc(126px + var(--bottom)); }
-  #menu footer { grid-template-columns: 1fr auto; }
-  #menu footer button { min-width: 0; width: 100%; }
-  .help { grid-column: 1 / -1; }
-}
-/* Schermi piccoli: le scelte scorrono, "Gioca" resta sempre sotto al pollice. */
-@media (max-width: 640px), (max-height: 500px) {
-  #menu { padding-bottom: 0; }
-  #menu footer {
-    position: sticky;
-    bottom: -2px;
-    align-self: stretch;
-    justify-content: center;
-    margin-inline: calc(-16px - var(--left)) calc(-16px - var(--right));
-    padding: 10px 16px calc(12px + var(--bottom));
-    background: var(--blueprint);
-    border-top: 3px solid var(--ink);
-  }
+  #setup footer button { flex: 1; min-width: 0; padding-inline: 12px; }
 }
 /* Telefono in orizzontale: titolo compatto e "Gioca" sempre raggiungibile. */
 @media (max-height: 500px) and (min-width: 641px) {
   .panel { gap: 8px; padding-top: calc(8px + var(--top)); }
   h1 { font-size: 36px; }
-  .choices h2 { font-size: 17px; margin-bottom: 4px; }
+  #toast { top: 34%; }
+  h2 { font-size: 24px; }
+  h3 { font-size: 17px; margin-bottom: 4px; }
   .card { min-height: 76px; padding: 4px 10px; }
   .card-text > span { font-size: 12px; }
   .cards { gap: 6px; }
-  .card canvas { zoom: 0.72; }
-  #best { margin-top: 0; font-size: 15px; }
-  #menu header { display: flex; align-items: center; gap: 18px; }
-  #menu footer { display: flex; }
-  .help { display: none; }
+  .card canvas, .card-icon { zoom: 0.72; }
+  #best { font-size: 15px; }
+  #home header { display: flex; align-items: center; gap: 18px; }
+  #home header p { margin-top: 0; }
   .primary { font-size: 22px; padding: 6px 24px; }
-  #choosing .cards { width: min(620px, 100%); }
-  .choices { grid-template-columns: 1.5fr 1fr; }
-  .places .card-text > span { display: none; }
+  #chooser { width: min(620px, 100%); }
+  #slots { gap: 12px 16px; }
+  .of-scenery .card-text > span { display: none; }
   .tile { min-height: 0; padding: 2px 2px 5px; }
-  #character-details { min-height: 0; margin-top: 6px; font-size: 13px; }
+  .details { min-height: 0; margin-top: 6px; font-size: 13px; }
   .dialog h2 { font-size: 28px; }
   #result-score { font-size: 52px; }
 }

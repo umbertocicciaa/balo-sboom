@@ -1,4 +1,4 @@
-import type { CharacterDefinition } from '../../domain/model/definitions';
+import type { CharacterDefinition } from '../../domain/survival/model/definitions';
 import { architetto } from './architetto';
 import { g } from './g';
 import { ippopotamo } from './ippopotamo';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { World } from '../../src/domain/model/world';
-import { chests } from '../../src/domain/systems/chests';
-import { waveDirector } from '../../src/domain/systems/wave-director';
+import type { World } from '../../src/domain/survival/model/world';
+import { chests } from '../../src/domain/survival/systems/chests';
+import { waveDirector } from '../../src/domain/survival/systems/wave-director';
 import { boost, eventsOf, field, quietRules, world } from '../helpers';
 
 const run = (w: World, seconds: number): void => {
@@ -43,9 +43,20 @@ describe('ondate', () => {
   });
 });
 
+it('gli zombie delle ondate successive sono più veloci', () => {
+  const rules = quietRules({ waves: { ...quietRules().waves, firstDelay: 0.1, breakDuration: 0.1, speedMultiplier: (wave) => wave } });
+  const w = world({ rules });
+  run(w, 1);
+  const { speed } = w.zombies.active[0]!;
+  for (const z of w.zombies.active) z.alive = false;
+  run(w, 1);
+  expect(w.wave.number).toBe(2);
+  expect(w.zombies.active[0]!.speed).toBe(speed * 2);
+});
+
 describe('chest', () => {
   const map = field({ chestSpots: [{ x: 1010, y: 1000 }, { x: 300, y: 300 }, { x: 1700, y: 300 }, { x: 300, y: 1700 }] });
-  const rules = quietRules({ chests: { firstDelay: 1, interval: 1, maxOnMap: 2 } });
+  const rules = quietRules({ chests: { firstDelay: 1, interval: 1, chance: 1, maxOnMap: 2 } });
 
   it('compaiono lontano, in posti diversi e mai oltre il massimo', () => {
     const w = world({ map, rules });
@@ -53,6 +64,22 @@ describe('chest', () => {
     expect(w.chests).toHaveLength(2);
     expect(new Set(w.chests.map((c) => c.spot)).size).toBe(2);
     expect(w.chests.every((c) => c.spot !== 0)).toBe(true);
+  });
+
+  it('la probabilità decide se ogni tentativo riesce', () => {
+    const spawned = (chance: number): number => {
+      let total = 0;
+      const w = world({ map, rules: quietRules({ chests: { ...rules.chests, chance } }) });
+      for (let i = 0; i < 1000; i++) {
+        chests.update(w, 1);
+        total += w.chests.length;
+        w.chests = [];
+      }
+      return total;
+    };
+    expect(spawned(0)).toBe(0);
+    expect(spawned(0.4) / 1000).toBeCloseTo(0.4, 1);
+    expect(spawned(1)).toBe(1000);
   });
 
   it('toccandole si ottiene un potenziamento', () => {

@@ -1,6 +1,7 @@
-import type { Obstacle } from '../../domain/model/definitions';
+import type { Obstacle } from '../../domain/scenery';
 import { obstacleSprites, sprites } from './sprites';
 import type { Ctx, ObstacleSprite, Sprite } from './sprites/sprite';
+import { shadowless } from './sprites/sprite';
 
 export interface Bitmap {
   readonly canvas: HTMLCanvasElement;
@@ -13,6 +14,9 @@ export class SpriteCache {
   private readonly bitmaps = new Map<string, Bitmap[]>();
   private readonly obstacles = new Map<Obstacle, Bitmap>();
   private scale = 1;
+
+  /** `shadows: false` toglie l'ombra ai personaggi. */
+  constructor(private readonly options: { readonly shadows: boolean } = { shadows: true }) {}
 
   setScale(scale: number): void {
     if (scale === this.scale) return;
@@ -28,6 +32,7 @@ export class SpriteCache {
     if (!list) this.bitmaps.set(id, (list = []));
     const index = frame * 2 + (flash ? 1 : 0);
     return (list[index] ??= rasterize(this.scale, sprite.halfSize, sprite.halfSize, (ctx) => {
+      if (!this.options.shadows) shadowless.add(ctx);
       ctx.save();
       sprite.paint(ctx, frame / sprite.frames);
       ctx.restore();
@@ -72,4 +77,16 @@ function rasterize(scale: number, halfWidth: number, halfHeight: number, paint: 
   ctx.translate(halfWidth, halfHeight);
   paint(ctx);
   return { canvas, halfWidth, halfHeight };
+}
+
+export function blit(ctx: Ctx, { canvas, halfWidth, halfHeight }: Bitmap, x: number, y: number, flip = false): void {
+  if (!flip) {
+    ctx.drawImage(canvas, x - halfWidth, y - halfHeight, halfWidth * 2, halfHeight * 2);
+    return;
+  }
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(canvas, -halfWidth, -halfHeight, halfWidth * 2, halfHeight * 2);
+  ctx.restore();
 }

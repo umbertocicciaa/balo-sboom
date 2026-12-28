@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
 import { zombies } from '../../src/content/zombies';
-import { isFree } from '../../src/domain/math/collision';
-import { createWorld, spawnZombie } from '../../src/domain/model/world';
-import { stepWorld } from '../../src/domain/systems/pipeline';
+import { isFree } from '../../src/domain/survival/navigation/collision';
+import { createWorld, spawnZombie } from '../../src/domain/survival/model/world';
+import { stepWorld } from '../../src/domain/survival/systems/pipeline';
 import { DT, quietRules } from '../helpers';
 
 const { characters, maps } = content;

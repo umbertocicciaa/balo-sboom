@@ -52,7 +52,11 @@ export function line(ctx: Ctx, width: number, color: string, ...points: number[]
   ctx.stroke();
 }
 
+/** Dove chi disegna fa l'ombra per conto suo, ad esempio perché i personaggi saltano. */
+export const shadowless = new WeakSet<Ctx>();
+
 export function shadow(ctx: Ctx, y: number, rx: number): void {
+  if (shadowless.has(ctx)) return;
   ellipse(ctx, 0, y, rx, rx * 0.35);
   ctx.fillStyle = 'rgba(20, 16, 40, 0.28)';
   ctx.fill();

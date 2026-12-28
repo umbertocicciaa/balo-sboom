@@ -2,8 +2,8 @@ import { expect, it } from 'vitest';
 import { content } from '../../src/content';
 import { walker } from '../../src/content/zombies';
 import { Rng } from '../../src/domain/math/rng';
-import { createWorld, MAX_ZOMBIES, spawnProjectile, spawnZombie } from '../../src/domain/model/world';
-import { stepWorld } from '../../src/domain/systems/pipeline';
+import { createWorld, MAX_ZOMBIES, spawnProjectile, spawnZombie } from '../../src/domain/survival/model/world';
+import { stepWorld } from '../../src/domain/survival/systems/pipeline';
 import { DT, quietRules } from '../helpers';
 
 it('un passo con la mappa piena sta largamente nel tempo di un fotogramma', () => {

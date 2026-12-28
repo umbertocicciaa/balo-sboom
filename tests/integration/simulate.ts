@@ -1,6 +1,6 @@
 import { content } from '../../src/content';
-import type { World } from '../../src/domain/model/world';
-import { stepWorld } from '../../src/domain/systems/pipeline';
+import type { World } from '../../src/domain/survival/model/world';
+import { stepWorld } from '../../src/domain/survival/systems/pipeline';
 import { DT } from '../helpers';
 
 /** Ogni personaggio su ogni mappa: i contenuti nuovi entrano nei test da soli. */

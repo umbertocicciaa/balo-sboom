@@ -14,8 +14,8 @@
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Balo Sboom: sopravvivi agli zombie</title>
-    <meta name="description" content="Survival zombie a cartoni: un nano architetto che spara matite e un naso che spara caccole." />
+    <title>Balo Sboom: zombie e botte a cartoni</title>
+    <meta name="description" content="Giochi a cartoni con un nano architetto, un naso e i loro amici: sopravvivi agli zombie o sfidali uno contro uno." />
     <meta name="theme-color" content="#27408b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -23,13 +23,13 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
   </head>
-  <body data-screen="menu">
+  <body data-screen="home">
     <canvas id="game" aria-label="Campo di gioco"></canvas>
     <div id="sticks" aria-hidden="true"></div>
 
-    <section id="hud" aria-label="Stato della partita" hidden>
+    <section id="hud" data-hud="survival" aria-label="Stato della partita" hidden>
       <div class="hud-left">
-        <button id="swap" type="button" aria-label="Cambia personaggio"></button>
+        <button id="swap" type="button" data-action="openChooser" aria-label="Cambia personaggio"></button>
         <div>
           <div class="hp"><div id="hp-bar"></div><span id="hp-text"></span></div>
           <ul id="power-ups" aria-label="Potenziamenti attivi"></ul>
@@ -37,57 +37,78 @@
       </div>
       <div class="hud-right">
         <div class="hud-numbers"><span id="wave"></span><span id="score"></span><span class="wallet"><i class="coin"></i><span id="coins" aria-label="Monete"></span></span></div>
-        <button id="pause" type="button" aria-label="Pausa"><i></i><i></i></button>
+        <button class="pause" type="button" data-action="pause" aria-label="Pausa"><i></i><i></i></button>
       </div>
       <ul id="perks" aria-label="Potenziamenti comprati"></ul>
       <button id="buy" type="button" hidden></button>
       <button id="ability" type="button"><span id="ability-icon" aria-hidden="true"></span></button>
     </section>
+    <section id="fight-hud" data-hud="fight" aria-label="Stato dell’incontro" hidden>
+      <div class="bout">
+        <div id="corner-left" class="corner"></div>
+        <div class="bout-center">
+          <span id="fight-timer" aria-label="Secondi rimasti"></span>
+          <button class="pause" type="button" data-action="pause" aria-label="Pausa"><i></i><i></i></button>
+        </div>
+        <div id="corner-right" class="corner corner-mirrored"></div>
+      </div>
+      <div id="fight-pad">
+        <button type="button" data-command="super">Super</button>
+        <button type="button" data-command="special">Speciale</button>
+        <button type="button" data-command="punch">Pugno</button>
+        <button type="button" data-command="kick">Calcio</button>
+      </div>
+    </section>
     <p id="toast" role="status" hidden></p>
 
-    <main id="menu" class="panel">
+    <main id="home" class="panel blueprint">
       <header>
         <h1>Balo <span>Sboom</span></h1>
-        <p id="best"></p>
+        <p>A cosa giochi?</p>
       </header>
-      <div class="choices">
-        <section aria-labelledby="h-characters">
-          <h2 id="h-characters">Chi mandi in campo?</h2>
-          <div id="menu-characters" class="cards roster"></div>
-          <div id="character-details" aria-live="polite"></div>
-        </section>
-        <section aria-labelledby="h-maps">
-          <h2 id="h-maps">Dove?</h2>
-          <div id="menu-maps" class="cards places"></div>
-        </section>
-      </div>
+      <div id="modes" class="cards"></div>
+      <button class="plain" type="button" data-action="toggleMute"></button>
+    </main>
+
+    <main id="setup" class="panel blueprint" hidden>
+      <header>
+        <button class="back" type="button" data-action="home" aria-label="Cambia modalità">‹</button>
+        <div>
+          <h2 id="setup-title"></h2>
+          <p id="best"></p>
+        </div>
+      </header>
+      <div id="slots"></div>
+      <p id="help-touch" class="help help-touch"></p>
+      <p id="help-keys" class="help help-keys"></p>
       <footer>
-        <button id="play" class="primary" type="button" data-autofocus>Gioca</button>
-        <button class="plain" type="button" data-action="mute"></button>
-        <p class="help help-touch">Trascina a sinistra per muoverti. Spari da solo; trascina a destra per mirare tu. Con le monete compri potenziamenti ai distributori.</p>
-        <p class="help help-keys">WASD o frecce per muoverti, mouse premuto per mirare, spazio per l’abilità, E per comprare ai distributori, C per cambiare personaggio, Esc per la pausa.</p>
+        <button id="play" class="primary" type="button" data-action="start" data-autofocus>Gioca</button>
+        <button class="plain" type="button" data-action="toggleMute"></button>
       </footer>
     </main>
 
     <section id="paused" class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="h-paused" hidden>
       <h2 id="h-paused">Pausa</h2>
-      <button id="resume" class="primary" type="button" data-autofocus>Continua</button>
-      <button class="plain" type="button" data-action="mute"></button>
-      <button class="plain" type="button" data-action="quit">Torna al menu</button>
+      <button class="primary" type="button" data-action="resume" data-autofocus>Continua</button>
+      <button class="plain" type="button" data-action="toggleMute"></button>
+      <button class="plain" type="button" data-action="quit">Cambia scelte</button>
+      <button class="plain" type="button" data-action="home">Torna alla home</button>
     </section>
 
     <section id="choosing" class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="h-choosing" hidden>
       <h2 id="h-choosing">Chi entra?</h2>
-      <div id="chooser-characters" class="cards roster"></div>
-      <button id="chooser-back" class="plain" type="button" data-autofocus>Resta così</button>
+      <div id="chooser"></div>
+      <button class="plain" type="button" data-action="resume" data-autofocus>Resta così</button>
     </section>
 
     <section id="gameover" class="panel dialog" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
       <h2 id="result-title"></h2>
       <p id="result-score"></p>
+      <p id="result-record" hidden>Nuovo record!</p>
       <p id="result-details"></p>
-      <button id="retry" class="primary" type="button" data-autofocus>Riprova</button>
-      <button class="plain" type="button" data-action="quit">Torna al menu</button>
+      <button class="primary" type="button" data-action="start" data-autofocus>Gioca ancora</button>
+      <button class="plain" type="button" data-action="quit">Cambia scelte</button>
+      <button class="plain" type="button" data-action="home">Torna alla home</button>
     </section>
 
     <script type="module" src="/src/main.ts"></script>

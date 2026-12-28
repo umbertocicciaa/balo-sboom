@@ -1,35 +1,38 @@
-import type { CharacterDefinition } from '../domain/model/definitions';
-import type { PlayerIntent } from '../domain/model/entities';
-import type { GameEvent } from '../domain/model/events';
-import type { World } from '../domain/model/world';
-import type { HudView } from './hud-view';
+import type { GameMode, MatchResult, Selection } from './game-mode';
 
 /* Ciò che il gioco chiede al mondo esterno. Browser, canvas e audio sono dettagli sostituibili. */
 
-export interface RendererPort {
+export interface RendererPort<World, Event> {
   startMatch(world: World): void;
-  handle(event: GameEvent): void;
+  handle(event: Event): void;
   /** `alpha` in [0,1]: a che punto siamo fra due passi di simulazione. */
   render(world: World, alpha: number, frameTime: number): void;
 }
 
-export interface InputPort {
+export interface InputPort<Intent> {
   /** Aggiorna `intent` con lo stato corrente dei comandi. */
-  sample(intent: PlayerIntent): void;
-  /** Dimentica tasti e tocchi in corso (pausa, cambio schermata). */
-  reset(): void;
+  sample(intent: Intent): void;
+  /** Accende o spegne i comandi, dimenticando in ogni caso tasti e tocchi in corso. */
+  setActive(active: boolean): void;
+}
+
+/** Le informazioni sopra al campo di gioco. */
+export interface HudPort<View> {
+  update(view: View): void;
+  announce(text: string): void;
 }
 
 export interface AudioPort {
-  handle(event: GameEvent): void;
+  handle(event: { readonly type: string }): void;
   setMuted(muted: boolean): void;
 }
 
 export interface SaveData {
-  bestScore: number;
   muted: boolean;
-  characterId: string;
-  mapId: string;
+  /** Ultime scelte, con chiave `modalità.slot`. */
+  selections: Record<string, string>;
+  /** Il miglior risultato di ogni modalità. */
+  records: Record<string, number>;
 }
 
 export interface StoragePort {
@@ -37,25 +40,26 @@ export interface StoragePort {
   save(data: SaveData): void;
 }
 
-export interface MatchResult {
-  readonly score: number;
-  readonly kills: number;
-  readonly wave: number;
-  readonly time: number;
-  readonly isRecord: boolean;
-}
-
 export type Screen =
-  | { readonly name: 'menu' }
+  | { readonly name: 'home' }
+  | { readonly name: 'setup' }
   | { readonly name: 'playing' }
   | { readonly name: 'paused' }
   | { readonly name: 'choosing' }
-  | { readonly name: 'gameover'; readonly result: MatchResult };
+  | { readonly name: 'gameover'; readonly result: MatchResult; readonly isRecord: boolean };
+
+/** Tutto ciò che serve per disegnare i menu. */
+export interface AppView {
+  readonly screen: Screen;
+  readonly modes: readonly GameMode[];
+  readonly records: Readonly<Record<string, number>>;
+  readonly mode: GameMode;
+  readonly selection: Selection;
+  readonly muted: boolean;
+}
 
 export interface UiPort {
-  show(screen: Screen, save: Readonly<SaveData>): void;
-  updateHud(hud: HudView): void;
-  handle(event: GameEvent, character: CharacterDefinition): void;
+  show(view: AppView): void;
 }
 
 export interface FrameScheduler {

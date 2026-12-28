@@ -1,4 +1,4 @@
-import type { GameContent } from '../domain/model/content';
+import type { GameContent } from '../domain/survival/model/content';
 import { characters } from './characters';
 import { maps } from './maps';
 import { rules } from './rules';
