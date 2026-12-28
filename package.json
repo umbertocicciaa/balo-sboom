@@ -16,9 +16,10 @@
     "test": "vitest run --exclude 'tests/performance/**'",
     "test:perf": "vitest run tests/performance",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage --exclude 'tests/performance/**'",
+    "test:coverage": "vitest run tests/unit tests/contract --coverage",
+    "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run arch && npm run test:coverage && npm run test:perf && npm run build && npm run test:e2e"
+    "check": "npm run typecheck && npm run lint && npm run arch && npm run test:coverage && npm run test:integration && npm run test:perf && npm run build && npm run test:e2e"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
