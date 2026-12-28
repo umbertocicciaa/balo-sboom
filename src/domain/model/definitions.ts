@@ -68,6 +68,8 @@ export interface ZombieDefinition {
   readonly damage: number;
   readonly radius: number;
   readonly score: number;
+  /** Monete date a chi lo elimina. */
+  readonly coins: number;
   /** 0 = si sposta facilmente, 1 = immune alle spinte. */
   readonly knockbackResistance: number;
   readonly behavior: ZombieBehavior;
@@ -79,6 +81,23 @@ export interface PlayerModifiers {
   readonly projectileCount: number;
   readonly speed: number;
   readonly damageTaken: number;
+  readonly maxHp: number;
+  /** Velocità di ricarica dell'abilità. */
+  readonly abilityRate: number;
+}
+
+/** Un potenziamento comprato con le monete: vale fino alla fine della partita. */
+export interface PerkDefinition {
+  readonly id: string;
+  readonly name: string;
+  /** Cosa dà ogni livello, in due parole. */
+  readonly effect: string;
+  readonly icon: string;
+  readonly sprite: string;
+  /** Un prezzo per livello: la lunghezza è il livello massimo. */
+  readonly costs: readonly number[];
+  /** Applicati una volta per ogni livello posseduto. */
+  readonly modifiers: Partial<PlayerModifiers>;
 }
 
 export interface PowerUpDefinition {
@@ -126,6 +145,8 @@ export interface MapDefinition {
   /** Disegni a terra su cui si cammina liberamente. */
   readonly decorations?: readonly Readonly<RectObstacle>[];
   readonly chestSpots: readonly Readonly<Vec2>[];
+  /** Dove stanno i distributori, nell'ordine dei potenziamenti in vendita. */
+  readonly perkSpots: readonly Readonly<Vec2>[];
 }
 
 export interface WaveRules {
@@ -148,4 +169,5 @@ export interface GameRules {
   readonly waves: WaveRules;
   readonly chests: ChestRules;
   readonly powerUps: readonly PowerUpDefinition[];
+  readonly perks: readonly PerkDefinition[];
 }

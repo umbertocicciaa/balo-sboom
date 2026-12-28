@@ -20,7 +20,8 @@ npm run check                            # tutti i controlli e i test
 | Muoversi | WASD o frecce | trascina a sinistra |
 | Sparare | automatico, oppure mouse premuto | automatico, oppure trascina a destra |
 | Abilità | spazio | pulsante tondo |
-| Cambiare personaggio | C, oppure da 1 a 8 | ritratto in alto a sinistra |
+| Comprare ai distributori | E, oppure clic sul pulsante | pulsante che appare quando sei vicino |
+| Cambiare personaggio | C, oppure da 1 a 9 | ritratto in alto a sinistra |
 | Pausa | Esc o P | pulsante in alto a destra |
 
 ## Com'è fatto
@@ -49,7 +50,9 @@ Menu, cambio in partita, tasto numerico e test lo prendono da soli.
 
 **Nuova mappa**: un file in `src/content/maps`, aggiunto a `maps/index.ts`. Gli ostacoli `low` (acqua) fermano chi cammina ma non i colpi; le `decorations` sono disegni a terra. I disegni stanno in `sprites/obstacles`, il terreno in `render/themes.ts`. I test controllano che chest e partenza siano raggiungibili e che nessuno zombie resti incastrato.
 
-**Nuovo potenziamento**: una voce in `src/content/power-ups/index.ts`. `{ammo}` nel nome diventa "Caccole", "Matite"...
+**Nuovo potenziamento da chest** (temporaneo, gratis): una voce in `src/content/power-ups/index.ts`. `{ammo}` nel nome diventa "Caccole", "Matite"...
+
+**Nuovo potenziamento in vendita** (fino a fine partita, a monete): una voce in `src/content/perks/index.ts`, il suo distributore in `sprites/index.ts` e un posto in più nei `perkSpots` di ogni mappa. Le monete date da ogni zombie sono in `src/content/zombies`.
 
 ## Test
 

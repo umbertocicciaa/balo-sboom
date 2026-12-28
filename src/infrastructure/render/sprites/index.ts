@@ -1,8 +1,10 @@
 import { architetto } from './architetto';
+import { g } from './g';
 import { ippopotamo } from './ippopotamo';
 import { booger, chest, pencil } from './items';
 import { maestra } from './maestra';
 import { modella } from './modella';
+import { machine } from './machines';
 import { naso } from './naso';
 import { blueGrotto, cafeTable, clockTower, faraglione, flowerWall, lemonTree, whiteHouse } from './obstacles/capri';
 import { bench, sea, tree } from './obstacles/common';
@@ -10,7 +12,7 @@ import { bridge, cityBus, georgianHouse, lawn, postBox, pub, river, spire } from
 import { amphora, brokenColumn, column, greekTheatre, mosaic, oliveTree, ruinWall } from './obstacles/locri';
 import { beachTowel, beachUmbrella, boat, lido, palm, promenade, seasideHouse } from './obstacles/siderno';
 import { pattinatrice } from './pattinatrice';
-import { barbell, cash, closedVenue, culetto, kiwi, lawBook } from './projectiles';
+import { barbell, cash, closedVenue, culetto, heroine, kiwi, lawBook } from './projectiles';
 import { snitch } from './snitch';
 import type { ObstacleSprite, Sprite } from './sprite';
 import { topo } from './topo';
@@ -26,6 +28,7 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   pattinatrice,
   snitch,
   maestra,
+  g,
   pencil,
   booger,
   'law-book': lawBook,
@@ -33,8 +36,15 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   kiwi,
   culetto,
   cash,
+  heroine,
   'closed-venue': closedVenue,
   chest,
+  'machine-bergamotto': machine('#8fcf3a', '🍋'),
+  'machine-gassosa': machine('#3f8fd6', '🥤'),
+  'machine-nduja': machine('#d8432f', '🔥'),
+  'machine-liquirizia': machine('#57506e', '⚡'),
+  'machine-camomilla': machine('#e8a13c', '🍵'),
+  'machine-fotocopia': machine('#a884e0', '📠'),
   'zombie-walker': walker,
   'zombie-runner': runner,
   'zombie-brute': brute,

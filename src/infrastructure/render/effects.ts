@@ -7,7 +7,7 @@ interface Particle {
   x: number; y: number; vx: number; vy: number; life: number; duration: number; size: number; color: string;
 }
 interface Ring { x: number; y: number; life: number; duration: number; radius: number; color: string }
-interface Word { x: number; y: number; life: number; text: string; tilt: number }
+interface Word { x: number; y: number; life: number; text: string; tilt: number; size: number }
 
 const MAX_PARTICLES = 220;
 const KILL_WORDS = ['SPLAT!', 'SBOOM!', 'POF!', 'SCIAFF!'];
@@ -38,6 +38,7 @@ export class Effects {
         this.burst(event.x, event.y, big ? 26 : 11, '#8fcf6a', big ? 330 : 220);
         this.burst(event.x, event.y, 3, '#ff8fb1', 170);
         if (big) this.addShake(9);
+        this.word(event.x, event.y - 6, `+${event.zombie.coins}`, 17);
         if (big || Math.random() < 0.16) this.word(event.x, event.y - 30, KILL_WORDS[Math.floor(Math.random() * KILL_WORDS.length)]!);
         break;
       }
@@ -48,6 +49,10 @@ export class Effects {
       case 'chestOpened':
         this.burst(event.x, event.y, 22, '#ffc42e', 260);
         this.ring(event.x, event.y, 80, '#ffe07a');
+        break;
+      case 'perkBought':
+        this.burst(event.x, event.y - 20, 26, '#ffc42e', 280);
+        this.ring(event.x, event.y, 100, '#9bd13c');
         break;
       case 'characterChanged':
         this.burst(event.x, event.y, 16, '#ffffff', 180);
@@ -120,17 +125,17 @@ export class Effects {
   }
 
   private drawWords(ctx: Ctx, dt: number): void {
-    ctx.font = "26px 'Lilita One', sans-serif";
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     for (const w of this.words) {
       w.life -= dt;
       w.y -= 34 * dt;
       ctx.save();
+      ctx.font = `${w.size}px 'Lilita One', sans-serif`;
       ctx.translate(w.x, w.y);
       ctx.rotate(w.tilt);
       ctx.scale(Math.min(1, (0.7 - w.life) * 8 + 0.4), Math.min(1, (0.7 - w.life) * 8 + 0.4));
-      ctx.lineWidth = 6;
+      ctx.lineWidth = w.size / 4.5;
       ctx.strokeStyle = INK;
       ctx.strokeText(w.text, 0, 0);
       ctx.fillStyle = '#ffc42e';
@@ -139,8 +144,8 @@ export class Effects {
     }
   }
 
-  private word(x: number, y: number, text: string): void {
-    this.words.push({ x, y, text, life: 0.7, tilt: (Math.random() - 0.5) * 0.5 });
+  private word(x: number, y: number, text: string, size = 26): void {
+    this.words.push({ x, y, text, size, life: 0.7, tilt: (Math.random() - 0.5) * 0.5 });
   }
 
   private addShake(amount: number): void {

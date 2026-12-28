@@ -3,10 +3,10 @@ import { FlowField } from '../math/flow-field';
 import { Rng } from '../math/rng';
 import { SpatialGrid } from '../math/spatial-grid';
 import type { CharacterDefinition, GameRules, MapDefinition, ProjectileDefinition, ZombieDefinition } from './definitions';
-import type { Chest, Player, PlayerIntent, Projectile, Zombie } from './entities';
+import type { Chest, PerkMachine, Player, PlayerIntent, Projectile, Zombie } from './entities';
 import { idleIntent } from './entities';
 import type { GameEvent } from './events';
-import { combineModifiers } from './modifiers';
+import { neutralModifiers } from './modifiers';
 
 export const MAX_ZOMBIES = 140;
 export const MAX_PROJECTILES = 300;
@@ -24,12 +24,14 @@ export interface World {
   readonly intent: PlayerIntent;
   readonly events: GameEvent[];
   readonly wave: { number: number; toSpawn: number; bossPending: boolean; spawnTimer: number; breakTimer: number };
+  readonly machines: readonly PerkMachine[];
   chests: Chest[];
   chestTimer: number;
   nextZombieId: number;
   time: number;
   score: number;
   kills: number;
+  coins: number;
 }
 
 export interface WorldOptions {
@@ -55,7 +57,9 @@ export function createWorld({ map, character, rules, seed }: WorldOptions): Worl
       abilityCooldown: 0,
       invulnerable: 0,
       powerUps: [],
-      modifiers: combineModifiers([]),
+      perks: [],
+      buyHeld: false,
+      modifiers: neutralModifiers(),
     },
     zombies: new EntityPool(blankZombie, MAX_ZOMBIES),
     projectiles: new EntityPool(blankProjectile, MAX_PROJECTILES),
@@ -64,12 +68,17 @@ export function createWorld({ map, character, rules, seed }: WorldOptions): Worl
     intent: idleIntent(),
     events: [],
     wave: { number: 0, toSpawn: 0, bossPending: false, spawnTimer: 0, breakTimer: rules.waves.firstDelay },
+    machines: rules.perks.flatMap((perk, i) => {
+      const spot = map.perkSpots[i];
+      return spot ? [{ x: spot.x, y: spot.y, perk }] : [];
+    }),
     chests: [],
     chestTimer: rules.chests.firstDelay,
     nextZombieId: 1,
     time: 0,
     score: 0,
     kills: 0,
+    coins: 0,
   };
 }
 

@@ -47,13 +47,14 @@ class Stick {
   }
 }
 
-/** Metà sinistra: movimento. Metà destra: mira manuale (facoltativa). Pulsante: abilità. */
+/** Metà sinistra: movimento. Metà destra: mira manuale (facoltativa). Pulsanti: abilità e acquisto. */
 export class TouchInput implements InputPort {
   private readonly move: Stick;
   private readonly aim: Stick;
   private abilityHeld = false;
+  private buyTapped = false;
 
-  constructor(canvas: HTMLElement, overlay: HTMLElement, abilityButton: HTMLElement) {
+  constructor(canvas: HTMLElement, overlay: HTMLElement, abilityButton: HTMLElement, buyButton: HTMLElement) {
     this.move = new Stick(overlay, 'move');
     this.aim = new Stick(overlay, 'aim');
 
@@ -68,6 +69,8 @@ export class TouchInput implements InputPort {
         this.stickOf(e)?.release();
       });
     }
+    // Un tocco può durare meno di un fotogramma: lo si ricorda fino alla lettura successiva.
+    buyButton.addEventListener('pointerdown', () => (this.buyTapped = true));
     abilityButton.addEventListener('pointerdown', () => (this.abilityHeld = true));
     for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
       abilityButton.addEventListener(type, () => (this.abilityHeld = false));
@@ -78,6 +81,8 @@ export class TouchInput implements InputPort {
     intent.moveX += this.move.x;
     intent.moveY += this.move.y;
     intent.ability ||= this.abilityHeld;
+    intent.buy ||= this.buyTapped;
+    this.buyTapped = false;
     if (Math.hypot(this.aim.x, this.aim.y) < AIM_DEADZONE) return;
     intent.aimX = this.aim.x;
     intent.aimY = this.aim.y;
@@ -88,6 +93,7 @@ export class TouchInput implements InputPort {
     this.move.release();
     this.aim.release();
     this.abilityHeld = false;
+    this.buyTapped = false;
   }
 
   private stickOf(e: PointerEvent): Stick | undefined {

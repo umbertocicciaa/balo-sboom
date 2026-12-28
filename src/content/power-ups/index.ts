@@ -1,4 +1,5 @@
 import { damageZombie, healPlayer } from '../../domain/model/actions';
+import { maxHpOf } from '../../domain/model/modifiers';
 import type { PowerUpDefinition } from '../../domain/model/definitions';
 
 export const powerUps: readonly PowerUpDefinition[] = [
@@ -10,7 +11,7 @@ export const powerUps: readonly PowerUpDefinition[] = [
   {
     id: 'pizza', name: 'Pizza: +45 vita', icon: '🍕', weight: 5, duration: 0,
     onPickup: (world) => healPlayer(world, 45),
-    isUseful: (player) => player.hp < player.character.maxHp,
+    isUseful: (player) => player.hp < maxHpOf(player),
   },
   {
     id: 'garlic', name: 'Alito all’aglio: 80 danni a tutti', icon: '🧄', weight: 2, duration: 0,

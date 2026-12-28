@@ -92,12 +92,12 @@ h2 { font-size: 22px; font-weight: 400; }
 .card[aria-pressed='true'] { background: var(--pencil); box-shadow: 0 0 0 4px #fff; }
 
 /* Griglia dei personaggi: ritratto, nome e munizioni. */
-.roster { container-type: inline-size; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.roster { container-type: inline-size; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
 .places { grid-template-columns: 1fr 1fr; gap: 8px; }
 .places .tile strong { font-size: 18px; }
 .tile { flex-direction: column; gap: 2px; min-height: 0; padding: 4px 2px 8px; text-align: center; }
 .tile .card-text { width: 100%; }
-.tile strong { font-size: clamp(11px, 3.1cqi, 16px); line-height: 1.1; }
+.tile strong { font-size: clamp(11px, 2.6cqi, 16px); line-height: 1.1; }
 .tile .card-text > span { font-size: 12px; }
 #character-details { display: grid; gap: 4px; min-height: 84px; margin-top: 12px; font: 500 14px/1.35 system-ui, sans-serif; }
 
@@ -141,6 +141,21 @@ h2 { font-size: 22px; font-weight: 400; }
 #wave { font-size: 17px; }
 #score { font-size: 28px; line-height: 1; }
 
+/* ---- Monete e distributori ---- */
+.coin { display: inline-block; width: 0.8em; height: 0.8em; vertical-align: -0.06em; border: 2px solid var(--ink); border-radius: 50%; background: var(--pencil); }
+.wallet { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 21px; color: var(--pencil); }
+#perks { position: absolute; left: calc(12px + var(--left)); bottom: calc(14px + var(--bottom)); display: flex; gap: 6px; list-style: none; }
+.perk { position: relative; display: grid; place-items: center; width: 36px; height: 36px; font-size: 19px; background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; }
+.perk b { position: absolute; right: -6px; bottom: -7px; min-width: 18px; padding: 0 3px; font-size: 12px; font-weight: 400; text-align: center; background: var(--pencil); border: 2px solid var(--ink); border-radius: 9px; }
+#buy { position: absolute; left: 50%; bottom: calc(24px + var(--bottom)); translate: -50% 0; display: grid; gap: 1px; width: max-content; min-width: 210px; padding: 8px 18px; border-radius: 14px; }
+#hud #buy:not(.affordable) { background: #bdb6a3; }
+#buy.affordable { background: var(--snot); box-shadow: 0 4px 0 var(--ink); }
+#buy > * { pointer-events: none; }
+.buy-name { font-size: 17px; }
+.buy-effect { font: 500 13px/1.3 system-ui, sans-serif; }
+#buy strong { font-size: 20px; font-weight: 400; }
+#buy kbd { padding: 0 7px; font: inherit; font-size: 15px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; }
+
 #ability {
   position: absolute;
   right: calc(22px + var(--right));
@@ -179,10 +194,12 @@ body:not([data-screen='playing']) #toast { visibility: hidden; }
 
 @media (pointer: coarse) {
   .help-touch { display: block; }
-  .help-keys { display: none; }
+  .help-keys, #buy kbd { display: none; }
 }
 @media (max-width: 640px) {
   .choices { grid-template-columns: 1fr; gap: 14px; }
+  /* In verticale il pulsante d'acquisto sta sopra a quello dell'abilità. */
+  #buy { bottom: calc(126px + var(--bottom)); }
   #menu footer { grid-template-columns: 1fr auto; }
   #menu footer button { min-width: 0; width: 100%; }
   .help { grid-column: 1 / -1; }
@@ -192,7 +209,7 @@ body:not([data-screen='playing']) #toast { visibility: hidden; }
   #menu { padding-bottom: 0; }
   #menu footer {
     position: sticky;
-    bottom: 0;
+    bottom: -2px;
     align-self: stretch;
     justify-content: center;
     margin-inline: calc(-16px - var(--left)) calc(-16px - var(--right));

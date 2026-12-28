@@ -1,4 +1,4 @@
-import type { CharacterDefinition, GameRules, MapDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/model/definitions';
+import type { CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/model/definitions';
 import type { World } from '../src/domain/model/world';
 import { createWorld } from '../src/domain/model/world';
 import { chase } from '../src/domain/behaviors/chase';
@@ -16,14 +16,18 @@ export const hero = (over: Partial<CharacterDefinition> = {}): CharacterDefiniti
 });
 
 export const dummy = (over: Partial<ZombieDefinition> = {}): ZombieDefinition => ({
-  id: 'dummy', sprite: 'dummy', hp: 30, speed: 60, damage: 10, radius: 15, score: 7, knockbackResistance: 0, behavior: chase(), ...over,
+  id: 'dummy', sprite: 'dummy', hp: 30, speed: 60, damage: 10, radius: 15, score: 7, coins: 3, knockbackResistance: 0, behavior: chase(), ...over,
 });
 
 export const field = (over: Partial<MapDefinition> = {}): MapDefinition => ({
-  id: 'field', name: '', description: '', theme: '', width: 2000, height: 2000, playerStart: { x: 1000, y: 1000 }, obstacles: [], chestSpots: [], ...over,
+  id: 'field', name: '', description: '', theme: '', width: 2000, height: 2000, playerStart: { x: 1000, y: 1000 }, obstacles: [], chestSpots: [], perkSpots: [], ...over,
 });
 
 export const boost = (over: Partial<PowerUpDefinition> = {}): PowerUpDefinition => ({ id: 'boost', name: '{ammo} x2', icon: '', weight: 1, duration: 5, ...over });
+
+export const perk = (over: Partial<PerkDefinition> = {}): PerkDefinition => ({
+  id: 'perk', name: 'Perk', effect: '', icon: '', sprite: '', costs: [100, 200], modifiers: { damage: 2 }, ...over,
+});
 
 export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
   waves: {
@@ -32,6 +36,7 @@ export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
   },
   chests: { firstDelay: Infinity, interval: 1, maxOnMap: 2 },
   powerUps: [boost()],
+  perks: [],
   ...over,
 });
 

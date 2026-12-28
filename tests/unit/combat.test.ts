@@ -4,6 +4,7 @@ import { radialBurst } from '../../src/domain/abilities/radial-burst';
 import { selfBuff } from '../../src/domain/abilities/self-buff';
 import { zigzag } from '../../src/domain/behaviors/zigzag';
 import { knockback } from '../../src/domain/hit-effects/knockback';
+import { seekNext } from '../../src/domain/hit-effects/seek-next';
 import { slow } from '../../src/domain/hit-effects/slow';
 import { splash } from '../../src/domain/hit-effects/splash';
 import type { ProjectileDefinition } from '../../src/domain/model/definitions';
@@ -76,6 +77,14 @@ describe('effetti al contatto', () => {
     const far = spawnZombie(w, dummy(), 1100, 1200)!;
     shoot(w, { ...dart, onHit: [splash(60, 0.5)] });
     expect([hit.hp, near.hp, far.hp]).toEqual([20, 25, 30]);
+  });
+  it('inseguimento: dopo il colpo vira sullo zombie successivo, mai due volte sullo stesso', () => {
+    const w = world();
+    const targets = [[1100, 1000], [1100, 1120], [1220, 1120]].map(([x, y]) => spawnZombie(w, dummy(), x!, y!)!);
+    const outside = spawnZombie(w, dummy(), 1100, 1500)!;
+    shoot(w, { ...dart, pierce: 5, onHit: [seekNext(200)] });
+    expect(targets.map((z) => z.hp)).toEqual([20, 20, 20]);
+    expect(outside.hp).toBe(30);
   });
   it('rallentamento: metà strada, poi velocità normale', () => {
     const w = world();

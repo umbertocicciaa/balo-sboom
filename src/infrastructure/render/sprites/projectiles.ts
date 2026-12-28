@@ -1,5 +1,5 @@
 import type { Sprite } from './sprite';
-import { box, ellipse, INK, ink, line } from './sprite';
+import { box, ellipse, eye, INK, ink, line } from './sprite';
 
 export const lawBook: Sprite = {
   halfSize: 20,
@@ -121,5 +121,52 @@ export const closedVenue: Sprite = {
     ctx.textBaseline = 'middle';
     ctx.fillText('CHIUSO', 0, 8);
     ctx.restore();
+  },
+};
+
+/** Una supereroina in volo, pugno in avanti e mantello al vento. */
+export const heroine: Sprite = {
+  halfSize: 34,
+  frames: 4,
+  motion: 'flying',
+  paint(ctx, phase) {
+    const flap = Math.sin(phase * Math.PI * 2) * 3;
+    // mantello
+    ctx.beginPath();
+    ctx.moveTo(2, -6);
+    ctx.quadraticCurveTo(-12, -17 + flap, -30, -13 - flap);
+    ctx.lineTo(-25, -2 + flap);
+    ctx.quadraticCurveTo(-10, 0, 2, 3);
+    ctx.closePath();
+    ink(ctx, '#ffc42e', 2.5);
+    // gambe e stivali
+    for (const y of [2, 7]) {
+      line(ctx, 8, INK, -8, 3, -22, y);
+      line(ctx, 4, '#3f6fd1', -8, 3, -22, y);
+      ellipse(ctx, -24, y, 4.5, 3.5);
+      ink(ctx, '#e23e57', 2);
+    }
+    box(ctx, -11, -5, 18, 13, 5);
+    ink(ctx, '#3f6fd1', 2.5);
+    line(ctx, 3, '#ffc42e', -7, -3, -7, 6);
+    line(ctx, 8, INK, 4, 4, 24, 4);
+    line(ctx, 4, '#f0b98d', 4, 4, 22, 4);
+    ellipse(ctx, 25, 4, 4.5);
+    ink(ctx, '#e23e57', 2);
+    // capelli, viso e maschera
+    ctx.beginPath();
+    ctx.moveTo(12, -18);
+    ctx.bezierCurveTo(-2, -23, -8, -14, -14, -15 + flap);
+    ctx.quadraticCurveTo(-8, -3, 5, -2);
+    ctx.closePath();
+    ink(ctx, '#a8442a', 2.5);
+    ellipse(ctx, 9, -8, 8.5, 8);
+    ink(ctx, '#f0b98d', 2.5);
+    ctx.beginPath();
+    ctx.arc(9, -9, 8.5, Math.PI, -0.35);
+    ctx.quadraticCurveTo(8, -13, 1, -9);
+    ink(ctx, '#a8442a', 2);
+    eye(ctx, 12, -8, 3.2);
+    line(ctx, 1.5, INK, 10, -3, 14, -3);
   },
 };

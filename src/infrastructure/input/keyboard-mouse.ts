@@ -9,7 +9,7 @@ const MOVES: Readonly<Record<string, readonly [number, number]>> = {
   KeyD: [1, 0], ArrowRight: [1, 0],
 };
 
-/** WASD/frecce per muoversi, mouse premuto per mirare, spazio per l'abilità. */
+/** WASD/frecce per muoversi, mouse premuto per mirare, spazio per l'abilità, E per comprare. */
 export class KeyboardMouseInput implements InputPort {
   private readonly keys = new Set<string>();
   private pointer: Vec2 | undefined;
@@ -39,6 +39,7 @@ export class KeyboardMouseInput implements InputPort {
       intent.moveY += move[1];
     }
     intent.ability ||= this.keys.has('Space');
+    intent.buy ||= this.keys.has('KeyE');
     if (!this.pointer) return;
     const origin = this.playerOnScreen();
     intent.aimX = this.pointer.x - origin.x;

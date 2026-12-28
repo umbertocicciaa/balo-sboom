@@ -21,6 +21,8 @@ const TONES: Partial<Record<GameEvent['type'], Tone>> = {
   abilityUsed: { from: 130, to: 900, duration: 0.3, volume: 0.16, wave: 'sawtooth' },
   characterChanged: { from: 440, to: 460, duration: 0.08, volume: 0.14, wave: 'triangle', melody: [1, 1.5] },
   chestOpened: { from: 520, to: 530, duration: 0.09, volume: 0.15, wave: 'triangle', melody: [1, 1.25, 1.5, 2] },
+  perkBought: { from: 660, to: 670, duration: 0.08, volume: 0.15, wave: 'square', melody: [1, 1.33, 1, 1.33, 2] },
+  purchaseDenied: { from: 160, to: 120, duration: 0.12, volume: 0.15, wave: 'square', melody: [1, 0.8] },
   waveStarted: { from: 200, to: 205, duration: 0.14, volume: 0.15, wave: 'square', melody: [1, 1, 1.5] },
   waveCleared: { from: 390, to: 395, duration: 0.1, volume: 0.14, wave: 'triangle', melody: [1, 1.33, 1.67] },
 };

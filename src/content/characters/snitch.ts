@@ -12,7 +12,7 @@ export const snitch: CharacterDefinition = {
   speed: 205,
   radius: 18,
   weapon: {
-    projectile: { sprite: 'cash', speed: 500, damage: 10, radius: 9, lifetime: 0.9, pierce: 0, bounces: 0, onHit: [slow(0.4, 1)] },
+    projectile: { sprite: 'cash', speed: 500, damage: 13, radius: 9, lifetime: 0.9, pierce: 0, bounces: 0, onHit: [slow(0.4, 1)] },
     fireInterval: 0.5,
     count: 3,
     spread: 0.16,

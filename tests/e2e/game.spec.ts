@@ -127,6 +127,33 @@ test('ruotando il telefono il campo riempie ancora lo schermo', async ({ page })
     .toBe(true);
 });
 
+test('guadagna monete uccidendo zombie e le spende a un distributore', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== 'chromium', 'Regole identiche ovunque: basta un motore per la partita accelerata.');
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 480, height: 320 });
+  await page.clock.install();
+  await page.reload();
+  await start(page);
+  const coins = async (): Promise<number> => Number(await page.locator('#coins').textContent());
+  await expect(async () => {
+    await page.clock.runFor(3000);
+    expect(await coins()).toBeGreaterThanOrEqual(120);
+  }).toPass({ timeout: 40_000, intervals: [0] });
+  // Il primo distributore è appena sopra alla partenza.
+  await page.keyboard.down('KeyW');
+  await page.clock.runFor(500);
+  await page.keyboard.up('KeyW');
+  const buy = page.locator('#buy');
+  await expect(buy).toContainText('Spremuta di bergamotto');
+  const before = await coins();
+  if (isMobile) await buy.dispatchEvent('pointerdown', { pointerType: 'touch', bubbles: true });
+  else await page.keyboard.down('KeyE');
+  await page.clock.runFor(100);
+  await expect(page.locator('#hp-text')).toContainText('/150');
+  expect(await coins()).toBeLessThan(before);
+  await expect(page.locator('#perks li')).toHaveCount(1);
+});
+
 test('una partita intera: chi resta fermo perde, vede il risultato e riprova', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Regole identiche ovunque: basta un motore per la partita accelerata.');
   test.setTimeout(90_000);

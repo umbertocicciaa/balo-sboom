@@ -36,9 +36,11 @@
         </div>
       </div>
       <div class="hud-right">
-        <div class="hud-numbers"><span id="wave"></span><span id="score"></span></div>
+        <div class="hud-numbers"><span id="wave"></span><span id="score"></span><span class="wallet"><i class="coin"></i><span id="coins" aria-label="Monete"></span></span></div>
         <button id="pause" type="button" aria-label="Pausa"><i></i><i></i></button>
       </div>
+      <ul id="perks" aria-label="Potenziamenti comprati"></ul>
+      <button id="buy" type="button" hidden></button>
       <button id="ability" type="button"><span id="ability-icon" aria-hidden="true"></span></button>
     </section>
     <p id="toast" role="status" hidden></p>
@@ -62,8 +64,8 @@
       <footer>
         <button id="play" class="primary" type="button" data-autofocus>Gioca</button>
         <button class="plain" type="button" data-action="mute"></button>
-        <p class="help help-touch">Trascina a sinistra per muoverti. Spari da solo; trascina a destra per mirare tu.</p>
-        <p class="help help-keys">WASD o frecce per muoverti, mouse premuto per mirare, spazio per l’abilità, C per cambiare personaggio, Esc per la pausa.</p>
+        <p class="help help-touch">Trascina a sinistra per muoverti. Spari da solo; trascina a destra per mirare tu. Con le monete compri potenziamenti ai distributori.</p>
+        <p class="help help-keys">WASD o frecce per muoverti, mouse premuto per mirare, spazio per l’abilità, E per comprare ai distributori, C per cambiare personaggio, Esc per la pausa.</p>
       </footer>
     </main>
 

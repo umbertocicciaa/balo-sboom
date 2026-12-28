@@ -1,6 +1,7 @@
 import type { RendererPort } from '../../application/ports';
 import type { Vec2 } from '../../domain/math/vec2';
 import type { Obstacle } from '../../domain/model/definitions';
+import { nextCost } from '../../domain/model/shop';
 import type { GameEvent } from '../../domain/model/events';
 import type { World } from '../../domain/model/world';
 import { Camera } from './camera';
@@ -106,6 +107,9 @@ export class CanvasRenderer implements RendererPort {
     for (const o of world.map.obstacles) {
       if (!obstacleById(o.sprite).flat) drawables.push({ y: o.y, draw: () => this.drawObstacle(o) });
     }
+    for (const m of world.machines) {
+      drawables.push({ y: m.y, draw: () => this.blit(this.cache.get(m.perk.sprite), m.x, m.y) });
+    }
     for (const c of world.chests) {
       drawables.push({ y: c.y, draw: () => this.blit(this.cache.get('chest'), c.x, c.y + Math.sin(world.time * 4) * 3) });
     }
@@ -152,6 +156,7 @@ export class CanvasRenderer implements RendererPort {
       const { motion } = spriteById(p.definition.sprite);
       if (motion === 'spin') ctx.rotate(time * 11 * (p.vx < 0 ? -1 : 1));
       else if (motion !== 'upright') ctx.rotate(Math.atan2(p.vy, p.vx));
+      if (motion === 'flying' && p.vx < 0) ctx.scale(1, -1);
       this.blit(this.cache.get(p.definition.sprite, time * 4), 0, 0);
       ctx.restore();
     }
@@ -168,7 +173,9 @@ export class CanvasRenderer implements RendererPort {
   private drawScreenOverlay(world: World): void {
     const { ctx, canvas, effects, pixelRatio } = this;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-    this.drawChestArrow(world);
+    const { player, machines, chests, coins } = world;
+    this.drawArrow(chests, '#ffc42e', 0.32);
+    this.drawArrow(machines.filter(({ perk }) => coins >= (nextCost(player, perk) ?? Infinity)), '#9bd13c', 0.4);
     if (effects.hurt > 0) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = `rgba(226, 62, 87, ${effects.hurt * 0.7})`;
@@ -176,25 +183,25 @@ export class CanvasRenderer implements RendererPort {
     }
   }
 
-  /** Freccia sul bordo dello schermo verso la chest più vicina, se non è già visibile. */
-  private drawChestArrow({ chests }: World): void {
+  /** Freccia verso l'obiettivo più vicino, se non è già visibile. Gialla: chest. Verde: un acquisto alla tua portata. */
+  private drawArrow(targets: readonly Vec2[], color: string, distance: number): void {
     const { ctx, camera } = this;
     const from = this.playerPosition;
     let nearest: Vec2 | undefined;
     let best = Infinity;
-    for (const c of chests) {
+    for (const c of targets) {
       const d = Math.hypot(c.x - from.x, c.y - from.y);
       if (d < best) [best, nearest] = [d, c];
     }
     if (!nearest || this.isVisible(nearest.x, nearest.y, -10)) return;
     const start = camera.toScreen(from);
     const angle = Math.atan2(nearest.y - from.y, nearest.x - from.x);
-    const reach = Math.min(camera.viewWidth, camera.viewHeight) * camera.scale * 0.32;
+    const reach = Math.min(camera.viewWidth, camera.viewHeight) * camera.scale * distance;
     ctx.save();
     ctx.translate(start.x + Math.cos(angle) * reach, start.y + Math.sin(angle) * reach);
     ctx.rotate(angle);
     line(ctx, 11, INK, -9, -11, 5, 0, -9, 11);
-    line(ctx, 6, '#ffc42e', -9, -11, 5, 0, -9, 11);
+    line(ctx, 6, color, -9, -11, 5, 0, -9, 11);
     ctx.restore();
   }
 

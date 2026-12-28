@@ -12,7 +12,7 @@ import { themes } from '../../src/infrastructure/render/themes';
  */
 const { characters, maps, rules } = content;
 
-it.each(Object.entries({ characters, maps, zombies, powerUps: rules.powerUps }))('gli id di %s sono unici', (_, items) => {
+it.each(Object.entries({ characters, maps, zombies, powerUps: rules.powerUps, perks: rules.perks }))('gli id di %s sono unici', (_, items) => {
   expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
 });
 
@@ -38,7 +38,7 @@ describe.each(characters.map((c) => [c.id, c] as const))('personaggio %s', (_, c
 describe.each(zombies.map((z) => [z.id, z] as const))('zombie %s', (_, z) => {
   it('ha disegno e valori sensati', () => {
     expect(sprites).toHaveProperty([z.sprite]);
-    for (const v of [z.hp, z.speed, z.damage, z.score]) expect(v).toBeGreaterThan(0);
+    for (const v of [z.hp, z.speed, z.damage, z.score, z.coins]) expect(v).toBeGreaterThan(0);
     expect(z.radius).toBeLessThanOrEqual(50);
   });
 });
@@ -59,6 +59,24 @@ describe.each(maps.map((m) => [m.id, m] as const))('mappa %s', (_, m) => {
       expect(flow.direction(s.x, s.y, { x: 0, y: 0 }), `chest in ${s.x},${s.y}`).toBe(true);
     }
     expect(m.chestSpots.length).toBeGreaterThan(rules.chests.maxOnMap);
+  });
+});
+
+describe.each(rules.perks.map((p, i) => [p.id, p, i] as const))('acquisto %s', (_, p, i) => {
+  it('ha disegno, effetto e prezzi crescenti', () => {
+    expect(sprites).toHaveProperty([p.sprite]);
+    expect(Object.keys(p.modifiers).length).toBeGreaterThan(0);
+    expect(p.costs.length).toBeGreaterThan(0);
+    expect([...p.costs].sort((a, b) => a - b)).toEqual(p.costs);
+    expect(p.costs[0]).toBeGreaterThan(0);
+  });
+  it.each(maps.map((m) => [m.id, m] as const))('ha un posto libero, raggiungibile e lontano dalle chest su %s', (_id, m) => {
+    const spot = m.perkSpots[i]!;
+    expect(isFree(m, spot.x, spot.y, 45)).toBe(true);
+    const flow = new FlowField(m);
+    flow.setTarget(m.playerStart.x, m.playerStart.y);
+    expect(flow.direction(spot.x, spot.y, { x: 0, y: 0 })).toBe(true);
+    for (const c of m.chestSpots) expect(Math.hypot(c.x - spot.x, c.y - spot.y), `chest in ${c.x},${c.y}`).toBeGreaterThan(90);
   });
 });
 

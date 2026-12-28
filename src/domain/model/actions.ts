@@ -1,7 +1,7 @@
 import { resolveAgainstMap } from '../math/collision';
 import type { CharacterDefinition, PowerUpDefinition } from './definitions';
 import type { Zombie } from './entities';
-import { combineModifiers } from './modifiers';
+import { maxHpOf, refreshModifiers } from './modifiers';
 import type { World } from './world';
 
 /* Azioni condivise da sistemi, abilità ed effetti: l'unico posto in cui cambiano vita e punteggio. */
@@ -17,6 +17,7 @@ export function damageZombie(world: World, zombie: Zombie, damage: number): void
   zombie.alive = false;
   world.kills++;
   world.score += zombie.definition.score;
+  world.coins += zombie.definition.coins;
   world.events.push({ type: 'zombieKilled', x: zombie.x, y: zombie.y, zombie: zombie.definition });
 }
 
@@ -43,7 +44,7 @@ export function damagePlayer(world: World, amount: number): void {
 
 export function healPlayer(world: World, amount: number): void {
   const { player } = world;
-  if (player.hp > 0) player.hp = Math.min(player.character.maxHp, player.hp + amount);
+  if (player.hp > 0) player.hp = Math.min(maxHpOf(player), player.hp + amount);
 }
 
 /** Raccogliere due volte lo stesso potenziamento ne ricarica la durata. */
@@ -54,15 +55,16 @@ export function applyPowerUp(world: World, definition: PowerUpDefinition): void 
   const active = player.powerUps.find((p) => p.definition === definition);
   if (active) active.remaining = definition.duration;
   else player.powerUps.push({ definition, remaining: definition.duration });
-  player.modifiers = combineModifiers(player.powerUps);
+  refreshModifiers(player);
 }
 
-/** Cambia personaggio mantenendo posizione, potenziamenti e percentuale di vita (così non si usa per curarsi). */
+/** Cambia personaggio mantenendo posizione, potenziamenti, acquisti e percentuale di vita (così non si usa per curarsi). */
 export function changeCharacter(world: World, character: CharacterDefinition): void {
   const { player } = world;
   if (player.hp <= 0 || player.character === character) return;
-  player.hp = (player.hp / player.character.maxHp) * character.maxHp;
+  const ratio = player.hp / maxHpOf(player);
   player.character = character;
+  player.hp = ratio * maxHpOf(player);
   // Chi entra può essere più grosso di chi esce: accanto a un muro va spostato fuori.
   resolveAgainstMap(world.map, player, character.radius);
   player.fireCooldown = 0;

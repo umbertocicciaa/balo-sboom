@@ -1,6 +1,7 @@
+import { nextCost } from '../src/domain/model/shop';
 import type { World } from '../src/domain/model/world';
 
-/** Giocatore automatico: scappa dal branco, gira attorno al centro e raccoglie le chest. */
+/** Giocatore automatico: scappa dal branco, gira attorno al centro e raccoglie le chest e spende le monete ai distributori. */
 export function botIntent(world: World): void {
   const { player, map, intent, zombies } = world;
   let x = (map.width / 2 - player.x) / 900;
@@ -16,13 +17,15 @@ export function botIntent(world: World): void {
     x += (dx / d) * w - (dy / d) * w * 0.5;
     y += (dy / d) * w + (dx / d) * w * 0.5;
   }
-  const chest = world.chests[0];
-  if (chest && threat < 2) {
-    const d = Math.hypot(chest.x - player.x, chest.y - player.y) || 1;
-    x += (chest.x - player.x) / d;
-    y += (chest.y - player.y) / d;
+  const shop = world.machines.find((m) => world.coins >= (nextCost(player, m.perk) ?? Infinity));
+  const goal = shop ?? world.chests[0];
+  if (goal && threat < 2) {
+    const d = Math.hypot(goal.x - player.x, goal.y - player.y) || 1;
+    x += (goal.x - player.x) / d;
+    y += (goal.y - player.y) / d;
   }
   intent.moveX = x;
   intent.moveY = y;
   intent.ability = threat > 2;
+  intent.buy = !player.buyHeld;
 }

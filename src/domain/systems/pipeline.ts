@@ -1,5 +1,6 @@
 import type { World } from '../model/world';
 import { chests } from './chests';
+import { perkShop } from './perk-shop';
 import { playerAbility } from './player-ability';
 import { playerMovement } from './player-movement';
 import { playerWeapon } from './player-weapon';
@@ -21,6 +22,7 @@ export const defaultSystems: readonly System[] = [
   projectileFlight,
   zombieAttack,
   chests,
+  perkShop,
 ];
 
 export function stepWorld(world: World, dt: number, systems: readonly System[] = defaultSystems): void {

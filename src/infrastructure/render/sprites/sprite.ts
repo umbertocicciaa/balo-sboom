@@ -5,8 +5,8 @@ export interface Sprite {
   /** Metà del lato del riquadro che contiene il disegno. */
   readonly halfSize: number;
   readonly frames: number;
-  /** Come si orienta un proiettile in volo: verso la direzione (predefinito), rotolando o sempre dritto. */
-  readonly motion?: 'aligned' | 'spin' | 'upright';
+  /** Come si orienta un proiettile in volo: verso la direzione (predefinito), idem ma mai a testa in giù, rotolando o sempre dritto. */
+  readonly motion?: 'aligned' | 'flying' | 'spin' | 'upright';
   /** `phase` va da 0 a 1 lungo il ciclo di animazione. */
   readonly paint: (ctx: Ctx, phase: number) => void;
 }

@@ -21,7 +21,7 @@ const app: GameApp = new GameApp({
   renderer,
   input: new CompositeInput([
     new KeyboardMouseInput(canvas, () => renderer.playerOnScreen()),
-    new TouchInput(canvas, byId('sticks'), byId('ability')),
+    new TouchInput(canvas, byId('sticks'), byId('ability'), byId('buy')),
   ]),
   audio: new WebAudio(),
   storage: new LocalSaveStorage(() => localStorage),
