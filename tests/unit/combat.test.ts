@@ -174,5 +174,12 @@ describe('zombie', () => {
     z.x = 1020;
     zombieAttack.update(w, DT);
     expect(w.player.hp).toBe(90);
+    expect(z.pushX, 'rimbalza dopo il morso').toBeGreaterThan(0);
+  });
+  it('si fermano a contatto, senza entrare nel personaggio', () => {
+    const w = world();
+    const z = spawnZombie(w, dummy(), 1000, 1000)!;
+    zombieMovement.update(w, DT);
+    expect(Math.hypot(z.x - 1000, z.y - 1000)).toBeCloseTo(27);
   });
 });

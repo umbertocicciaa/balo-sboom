@@ -32,14 +32,16 @@ export function slowZombie(zombie: Zombie, factor: number, duration: number): vo
   zombie.slowRemaining = Math.max(zombie.slowRemaining, duration);
 }
 
-export function damagePlayer(world: World, amount: number): void {
+/** Vero se il colpo è andato a segno. */
+export function damagePlayer(world: World, amount: number): boolean {
   const { player } = world;
-  if (player.hp <= 0 || player.invulnerable > 0) return;
+  if (player.hp <= 0 || player.invulnerable > 0) return false;
   const damage = amount * player.modifiers.damageTaken;
   player.hp = Math.max(0, player.hp - damage);
   player.invulnerable = INVULNERABILITY_AFTER_HIT;
   world.events.push({ type: 'playerHit', x: player.x, y: player.y, damage });
   if (player.hp === 0) world.events.push({ type: 'playerDied' });
+  return true;
 }
 
 export function healPlayer(world: World, amount: number): void {

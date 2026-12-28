@@ -27,10 +27,25 @@ export const zombieMovement: System = {
       z.pushX *= damping;
       z.pushY *= damping;
       separate(world, z);
+      keepOutOfPlayer(world, z);
       resolveAgainstMap(map, z, z.definition.radius);
     }
   },
 };
+
+/** Si ferma a contatto: dentro al personaggio non lo si potrebbe più colpire, perché i colpi partono dal bordo. */
+function keepOutOfPlayer({ player }: World, z: Zombie): void {
+  // Un po' meno della somma dei raggi, così il contatto continua a ferire.
+  const minimum = (z.definition.radius + player.character.radius) * 0.9;
+  const dx = z.x - player.x;
+  const dy = z.y - player.y;
+  const d = Math.hypot(dx, dy);
+  if (d >= minimum) return;
+  // Esattamente al centro: l'id decide da che parte uscire.
+  const angle = d > 0 ? Math.atan2(dy, dx) : z.id;
+  z.x = player.x + Math.cos(angle) * minimum;
+  z.y = player.y + Math.sin(angle) * minimum;
+}
 
 /** Evita che il branco collassi in un unico punto. */
 function separate({ zombieGrid }: World, z: Zombie): void {
