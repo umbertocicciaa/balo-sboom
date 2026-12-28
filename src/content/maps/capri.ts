@@ -39,4 +39,5 @@ export const capri: MapDefinition = {
   perkSpots: [
     { x: 950, y: 620 }, { x: 560, y: 520 }, { x: 1370, y: 480 }, { x: 180, y: 1000 }, { x: 1520, y: 760 }, { x: 820, y: 1010 },
   ],
+  weaponBoxSpot: { x: 1160, y: 1000 },
 };

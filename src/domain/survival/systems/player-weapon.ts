@@ -1,6 +1,7 @@
 import { distanceSq } from '../../math/vec2';
 import type { Zombie } from '../model/entities';
 import type { World } from '../model/world';
+import { weaponOf } from '../model/weapon-box';
 import { spawnProjectile } from '../model/world';
 import type { System } from './system';
 
@@ -10,7 +11,8 @@ export const playerWeapon: System = {
     player.fireCooldown = Math.max(0, player.fireCooldown - dt);
     if (player.hp <= 0) return;
 
-    const { weapon, radius } = player.character;
+    const weapon = weaponOf(player);
+    const { radius } = player.character;
     let wantsToFire = intent.manualAim;
     if (intent.manualAim) {
       player.aimAngle = Math.atan2(intent.aimY, intent.aimX);

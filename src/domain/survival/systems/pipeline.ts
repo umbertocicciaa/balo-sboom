@@ -1,14 +1,15 @@
 import type { World } from '../model/world';
 import { chests } from './chests';
 import { hazardFlight } from './hazard-flight';
-import { perkShop } from './perk-shop';
 import { playerAbility } from './player-ability';
 import { playerMovement } from './player-movement';
 import { playerWeapon } from './player-weapon';
 import { powerUpTimers } from './power-up-timers';
 import { projectileFlight } from './projectile-flight';
+import { purchases } from './purchases';
 import type { System } from './system';
 import { waveDirector } from './wave-director';
+import { weaponBox } from './weapon-box';
 import { zombieAttack } from './zombie-attack';
 import { zombieMovement } from './zombie-movement';
 import { zombieThrow } from './zombie-throw';
@@ -26,7 +27,8 @@ export const defaultSystems: readonly System[] = [
   hazardFlight,
   zombieAttack,
   chests,
-  perkShop,
+  purchases,
+  weaponBox,
 ];
 
 export function stepWorld(world: World, dt: number, systems: readonly System[] = defaultSystems): void {

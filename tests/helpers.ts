@@ -1,4 +1,4 @@
-import type { BossDefinition, CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/survival/model/definitions';
+import type { BossDefinition, BoxWeaponDefinition, CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/survival/model/definitions';
 import type { World } from '../src/domain/survival/model/world';
 import { createWorld } from '../src/domain/survival/model/world';
 import { chase } from '../src/domain/survival/behaviors/chase';
@@ -25,13 +25,18 @@ export const thrower = (over: Partial<BossDefinition> = {}): BossDefinition => (
 });
 
 export const field = (over: Partial<MapDefinition> = {}): MapDefinition => ({
-  id: 'field', name: '', description: '', theme: '', width: 2000, height: 2000, playerStart: { x: 1000, y: 1000 }, obstacles: [], chestSpots: [], perkSpots: [], ...over,
+  id: 'field', name: '', description: '', theme: '', width: 2000, height: 2000, playerStart: { x: 1000, y: 1000 }, obstacles: [], chestSpots: [], perkSpots: [], weaponBoxSpot: { x: 100, y: 100 }, ...over,
 });
 
 export const boost = (over: Partial<PowerUpDefinition> = {}): PowerUpDefinition => ({ id: 'boost', name: '{ammo} x2', icon: '', weight: 1, duration: 5, ...over });
 
 export const perk = (over: Partial<PerkDefinition> = {}): PerkDefinition => ({
   id: 'perk', name: 'Perk', effect: '', icon: '', sprite: '', costs: [100, 200], modifiers: { damage: 2 }, ...over,
+});
+
+export const bazooka = (over: Partial<BoxWeaponDefinition> = {}): BoxWeaponDefinition => ({
+  id: 'bazooka', name: 'Bazooka', description: 'Fa male', icon: '*', tier: 'strong', weight: 1, ammoName: 'Razzi',
+  weapon: { projectile: { ...dart, sprite: 'rocket', damage: 25 }, fireInterval: 1, count: 2, spread: 0.2, range: 400 }, ...over,
 });
 
 export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
@@ -42,6 +47,7 @@ export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
   chests: { firstDelay: Infinity, interval: 1, chance: 1, maxOnMap: 2 },
   powerUps: [boost()],
   perks: [],
+  weaponBox: { cost: 100, rollTime: 1, offerTime: 2, weapons: [bazooka()] },
   ...over,
 });
 

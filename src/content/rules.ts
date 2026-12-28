@@ -1,6 +1,7 @@
 import type { GameRules } from '../domain/survival/model/definitions';
 import { perks } from './perks';
 import { powerUps } from './power-ups';
+import { weapons } from './weapons';
 import { bosses, brute, mini, runner, walker } from './zombies';
 
 /** Tutto il bilanciamento della partita in un solo posto. */
@@ -24,4 +25,5 @@ export const rules: GameRules = {
   chests: { firstDelay: 20, interval: 18, chance: 0.4, maxOnMap: 2 },
   powerUps,
   perks,
+  weaponBox: { cost: 950, rollTime: 3, offerTime: 9, weapons },
 };

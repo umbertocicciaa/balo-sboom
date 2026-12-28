@@ -12,7 +12,7 @@ import { themes } from '../../src/infrastructure/render/themes';
  */
 const { characters, maps, rules } = content;
 
-it.each(Object.entries({ characters, maps, zombies, powerUps: rules.powerUps, perks: rules.perks }))('gli id di %s sono unici', (_, items) => {
+it.each(Object.entries({ characters, maps, zombies, powerUps: rules.powerUps, perks: rules.perks, weapons: rules.weaponBox.weapons }))('gli id di %s sono unici', (_, items) => {
   expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
 });
 
@@ -95,6 +95,42 @@ describe.each(rules.perks.map((p, i) => [p.id, p, i] as const))('acquisto %s', (
     flow.setTarget(m.playerStart.x, m.playerStart.y);
     expect(flow.direction(spot.x, spot.y, { x: 0, y: 0 })).toBe(true);
     for (const c of m.chestSpots) expect(Math.hypot(c.x - spot.x, c.y - spot.y), `chest in ${c.x},${c.y}`).toBeGreaterThan(90);
+  });
+});
+
+describe.each(rules.weaponBox.weapons.map((w) => [w.id, w] as const))('arma %s', (_, w) => {
+  it('ha disegno, testi e valori sensati', () => {
+    expect(sprites).toHaveProperty([w.weapon.projectile.sprite]);
+    for (const text of [w.name, w.description, w.icon, w.ammoName]) expect(text).not.toBe('');
+    for (const v of [w.weight, w.weapon.fireInterval, w.weapon.count, w.weapon.range, w.weapon.projectile.damage]) expect(v).toBeGreaterThan(0);
+  });
+});
+
+describe('cassa delle armi', () => {
+  const { weapons } = rules.weaponBox;
+  const chance = (...tiers: string[]): number => weapons.filter((w) => tiers.includes(w.tier)).reduce((s, w) => s + w.weight, 0) / weapons.reduce((s, w) => s + w.weight, 0);
+  const power = (w: { weapon: (typeof weapons)[number]['weapon'] }): number => (w.weapon.projectile.damage * w.weapon.count) / w.weapon.fireInterval;
+
+  it('le armi forti escono di rado, le scarse spesso', () => {
+    expect(chance('weak')).toBeGreaterThan(0.4);
+    expect(chance('strong', 'legendary')).toBeLessThan(0.15);
+    expect(chance('legendary')).toBeGreaterThan(0);
+  });
+  it('le scarse sono peggio di ogni personaggio, le forti meglio di tutti', () => {
+    const own = characters.map(power);
+    for (const w of weapons) {
+      if (w.tier === 'weak') expect(power(w), w.id).toBeLessThan(Math.min(...own));
+      if (w.tier === 'strong' || w.tier === 'legendary') expect(power(w), w.id).toBeGreaterThan(Math.max(...own));
+    }
+  });
+  it.each(maps.map((m) => [m.id, m] as const))('su %s sta in un posto libero, raggiungibile e lontano dal resto', (_id, m) => {
+    const { x, y } = m.weaponBoxSpot;
+    expect(isFree(m, x, y, 55)).toBe(true);
+    const flow = new FlowField(m);
+    flow.setTarget(m.playerStart.x, m.playerStart.y);
+    expect(flow.direction(x, y, { x: 0, y: 0 })).toBe(true);
+    // Abbastanza da non avere mai due acquisti a portata insieme.
+    for (const s of [...m.perkSpots, ...m.chestSpots]) expect(Math.hypot(s.x - x, s.y - y)).toBeGreaterThan(170);
   });
 });
 

@@ -42,4 +42,5 @@ export const locri: MapDefinition = {
   perkSpots: [
     { x: 950, y: 610 }, { x: 560, y: 250 }, { x: 1370, y: 300 }, { x: 200, y: 540 }, { x: 780, y: 1060 }, { x: 1780, y: 1060 },
   ],
+  weaponBoxSpot: { x: 600, y: 600 },
 };

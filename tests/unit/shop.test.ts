@@ -5,7 +5,7 @@ import type { PerkDefinition } from '../../src/domain/survival/model/definitions
 import { maxHpOf } from '../../src/domain/survival/model/modifiers';
 import type { World } from '../../src/domain/survival/model/world';
 import { spawnZombie } from '../../src/domain/survival/model/world';
-import { perkShop } from '../../src/domain/survival/systems/perk-shop';
+import { purchases } from '../../src/domain/survival/systems/purchases';
 import { playerAbility } from '../../src/domain/survival/systems/player-ability';
 import { boost, dummy, eventsOf, field, hero, perk, quietRules, world } from '../helpers';
 
@@ -18,7 +18,7 @@ const shopWorld = (definition: PerkDefinition, coins: number): World => {
 const press = (w: World): void => {
   for (const buy of [true, false]) {
     w.intent.buy = buy;
-    perkShop.update(w, 0.01);
+    purchases.update(w, 0.01);
   }
 };
 
@@ -49,7 +49,7 @@ describe('distributori', () => {
   it('tenere premuto compra una volta sola', () => {
     const w = shopWorld(perk(), 1000);
     w.intent.buy = true;
-    for (let i = 0; i < 60; i++) perkShop.update(w, 0.01);
+    for (let i = 0; i < 60; i++) purchases.update(w, 0.01);
     expect(w.coins).toBe(900);
   });
   it('senza monete sufficienti non cambia nulla', () => {

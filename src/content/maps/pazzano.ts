@@ -49,4 +49,5 @@ export const pazzano: MapDefinition = {
   perkSpots: [
     { x: 950, y: 560 }, { x: 510, y: 220 }, { x: 1370, y: 440 }, { x: 430, y: 930 }, { x: 1490, y: 940 }, { x: 650, y: 1390 },
   ],
+  weaponBoxSpot: { x: 780, y: 960 },
 };

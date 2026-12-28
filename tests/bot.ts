@@ -22,7 +22,9 @@ export function botIntent(world: World): void {
   x += dodge.x * 3;
   y += dodge.y * 3;
   const shop = world.machines.find((m) => world.coins >= (nextCost(player, m.perk) ?? Infinity));
-  const goal = shop ?? world.chests[0];
+  // Dopo qualche potenziamento prova la cassa delle armi, e aspetta lì ciò che esce.
+  const wantsBox = world.weaponBox.phase !== 'closed' || (!player.boxWeapon && player.perks.length >= 2 && world.coins >= world.rules.weaponBox.cost);
+  const goal = (wantsBox ? map.weaponBoxSpot : undefined) ?? shop ?? world.chests[0];
   if (goal && threat < 2) {
     const d = Math.hypot(goal.x - player.x, goal.y - player.y) || 1;
     x += (goal.x - player.x) / d;

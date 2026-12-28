@@ -3,7 +3,7 @@ import { FlowField } from '../navigation/flow-field';
 import { Rng } from '../../math/rng';
 import { SpatialGrid } from '../../math/spatial-grid';
 import type { BossDefinition, CharacterDefinition, GameRules, HazardDefinition, MapDefinition, ProjectileDefinition, ZombieDefinition } from './definitions';
-import type { Chest, Flying, Hazard, PerkMachine, Player, PlayerIntent, Projectile, Zombie } from './entities';
+import type { Chest, Flying, Hazard, PerkMachine, Player, PlayerIntent, Projectile, WeaponBoxState, Zombie } from './entities';
 import { idleIntent } from './entities';
 import type { GameEvent } from './events';
 import { neutralModifiers } from './modifiers';
@@ -28,6 +28,7 @@ export interface World {
   readonly events: GameEvent[];
   readonly wave: { number: number; toSpawn: number; bosses: BossDefinition[]; spawnTimer: number; breakTimer: number };
   readonly machines: readonly PerkMachine[];
+  weaponBox: WeaponBoxState;
   chests: Chest[];
   chestTimer: number;
   nextZombieId: number;
@@ -61,6 +62,7 @@ export function createWorld({ map, character, rules, seed }: WorldOptions): Worl
       invulnerable: 0,
       powerUps: [],
       perks: [],
+      boxWeapon: undefined,
       buyHeld: false,
       modifiers: neutralModifiers(),
     },
@@ -76,6 +78,7 @@ export function createWorld({ map, character, rules, seed }: WorldOptions): Worl
       const spot = map.perkSpots[i];
       return spot ? [{ x: spot.x, y: spot.y, perk }] : [];
     }),
+    weaponBox: { phase: 'closed' },
     chests: [],
     chestTimer: rules.chests.firstDelay,
     nextZombieId: 1,

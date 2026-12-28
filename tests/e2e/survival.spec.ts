@@ -107,6 +107,35 @@ test('il campo viene disegnato e il personaggio si muove', async ({ page, isMobi
   expect(changed).toBeGreaterThan(150);
 });
 
+test('la levetta nasce ovunque si tocchi, anche a destra; il secondo dito mira', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Serve il tocco.');
+  await start(page);
+  const { width, height } = page.viewportSize()!;
+  const fire = (type: string, pointerId: number, x: number, y: number): Promise<void> =>
+    page.locator('#game').dispatchEvent(type, { pointerId, pointerType: 'touch', clientX: x, clientY: y, bubbles: true });
+  const move = page.locator('.stick-move:not([hidden])');
+  const aim = page.locator('.stick-aim:not([hidden])');
+  for (const x of [width * 0.15, width * 0.5, width * 0.85]) {
+    await fire('pointerdown', 7, x, height * 0.45);
+    await expect(move).toHaveCount(1);
+    await expect(aim).toHaveCount(0);
+    await fire('pointerup', 7, x, height * 0.45);
+    await expect(move).toHaveCount(0);
+  }
+  // A destra ci si muove davvero: il terreno scorre.
+  await expect.poll(async () => new Set(await samplePixels(page)).size).toBeGreaterThan(20);
+  const before = await samplePixels(page);
+  await fire('pointerdown', 7, width * 0.8, height * 0.45);
+  await fire('pointermove', 7, width * 0.8 - 60, height * 0.45);
+  await page.waitForTimeout(700);
+  const after = await samplePixels(page);
+  expect(after.filter((v, i) => Math.abs(v - before[i]!) > 12).length).toBeGreaterThan(150);
+  await fire('pointerdown', 8, width * 0.2, height * 0.45);
+  await expect(aim).toHaveCount(1);
+  await fire('pointerup', 7, width * 0.8, height * 0.45);
+  await fire('pointerup', 8, width * 0.2, height * 0.45);
+});
+
 test('ruotando il telefono il campo riempie ancora lo schermo', async ({ page }) => {
   await start(page);
   const size = page.viewportSize()!;

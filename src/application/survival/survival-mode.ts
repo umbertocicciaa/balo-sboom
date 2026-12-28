@@ -2,6 +2,7 @@ import { changeCharacter } from '../../domain/survival/model/actions';
 import type { GameContent } from '../../domain/survival/model/content';
 import type { PlayerIntent } from '../../domain/survival/model/entities';
 import type { GameEvent } from '../../domain/survival/model/events';
+import { ammoNameOf } from '../../domain/survival/model/weapon-box';
 import type { World } from '../../domain/survival/model/world';
 import { createWorld } from '../../domain/survival/model/world';
 import { stepWorld } from '../../domain/survival/systems/pipeline';
@@ -30,8 +31,8 @@ export class SurvivalMode implements GameMode {
   readonly description = 'Da solo contro ondate di zombie, sempre più grosse.';
   readonly picture = { kind: 'sprite', id: 'zombie-walker' } as const;
   readonly help = {
-    touch: 'Trascina a sinistra per muoverti. Spari da solo; trascina a destra per mirare tu. Con le monete compri potenziamenti ai distributori.',
-    keys: 'WASD o frecce per muoverti, mouse premuto per mirare, spazio per l’abilità, E per comprare ai distributori, C per cambiare personaggio, Esc per la pausa.',
+    touch: 'Trascina il dito dove vuoi per muoverti. Spari da solo; con un secondo dito miri tu. Con le monete compri potenziamenti ai distributori e armi a sorpresa alla cassa.',
+    keys: 'WASD o frecce per muoverti, mouse premuto per mirare, spazio per l’abilità, E per comprare ai distributori e alla cassa delle armi, C per cambiare personaggio, Esc per la pausa.',
   };
   readonly swapSlot = 'character';
   readonly slots: readonly SetupSlot[];
@@ -110,7 +111,7 @@ export class SurvivalMatch implements Match {
     for (const event of events) {
       renderer.handle(event);
       audio.handle(event);
-      const text = announcementOf(event, player.character);
+      const text = announcementOf(event, ammoNameOf(player));
       if (text) hud.announce(text);
     }
     events.length = 0;

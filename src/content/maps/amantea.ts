@@ -41,4 +41,5 @@ export const amantea: MapDefinition = {
   perkSpots: [
     { x: 1000, y: 560 }, { x: 620, y: 230 }, { x: 1480, y: 370 }, { x: 600, y: 880 }, { x: 1480, y: 960 }, { x: 840, y: 1260 },
   ],
+  weaponBoxSpot: { x: 1300, y: 680 },
 };

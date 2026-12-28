@@ -24,10 +24,10 @@ npm run check                            # tutti i controlli e i test
 
 | | Computer | Telefono / tablet |
 |---|---|---|
-| Muoversi | WASD o frecce | trascina a sinistra |
-| Sparare | automatico, oppure mouse premuto | automatico, oppure trascina a destra |
+| Muoversi | WASD o frecce | trascina il dito, ovunque sullo schermo |
+| Sparare | automatico, oppure mouse premuto | automatico, oppure trascina un secondo dito |
 | Abilità | spazio | pulsante tondo |
-| Comprare ai distributori | E, oppure clic sul pulsante | pulsante che appare quando sei vicino |
+| Comprare ai distributori e alla cassa delle armi | E, oppure clic sul pulsante | pulsante che appare quando sei vicino |
 | Cambiare personaggio | C, oppure da 1 a 9 e 0 | ritratto in alto a sinistra |
 | Pausa | Esc o P | pulsante in alto a destra |
 
@@ -77,6 +77,8 @@ Menu, cambio in partita, tasto numerico, picchiaduro e test lo prendono da soli.
 **Nuova abilità**: una funzione in `src/domain/survival/abilities`, da usare nel campo `ability.activate`. Allo stesso modo `hit-effects` (cosa fa un proiettile quando colpisce) e `behaviors` (come si muove uno zombie).
 
 **Nuovo zombie o boss**: una voce in `src/content/zombies/index.ts` e il disegno in `sprites/zombies.ts`, registrato in `sprites/index.ts`. Poi `src/content/rules.ts` decide quando arriva: `spawnTable` per gli zombie (`pack` = quanti insieme), `bosses` per i boss. Il campo `throws` fa lanciare oggetti a qualsiasi zombie (i loro disegni stanno in `sprites/hazards.ts`); i test controllano che anche il personaggio più lento riesca a schivarli.
+
+**Nuova arma per la cassa**: una voce in `src/content/weapons/index.ts` e il disegno del proiettile in `sprites/weapons.ts`, registrato in `sprites/index.ts`. `weight` è la probabilità di uscire, `tier` quanto vale; prezzo e tempi stanno in `rules.ts`. Dove sta la cassa lo dice `weaponBoxSpot` di ogni mappa.
 
 **Nuova mappa**: un file in `src/content/maps`, aggiunto a `maps/index.ts`. Gli ostacoli `low` (acqua) fermano chi cammina ma non i colpi; le `decorations` sono disegni a terra. I disegni stanno in `sprites/obstacles`, il terreno in `render/themes.ts`. I test controllano che chest e partenza siano raggiungibili e che nessuno zombie resti incastrato.
 

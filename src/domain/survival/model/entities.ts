@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../math/vec2';
-import type { CharacterDefinition, HazardDefinition, PerkDefinition, PlayerModifiers, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from './definitions';
+import type { BoxWeaponDefinition, CharacterDefinition, HazardDefinition, PerkDefinition, PlayerModifiers, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from './definitions';
 
 /** `prevX/prevY` servono al renderer per interpolare fra due passi di simulazione. */
 interface Body extends Vec2 {
@@ -22,6 +22,11 @@ export interface PerkMachine extends Readonly<Vec2> {
   readonly perk: PerkDefinition;
 }
 
+/** La cassa delle armi. L'arma estratta c'è già mentre gira, ma si scopre solo quando viene offerta. */
+export type WeaponBoxState =
+  | { readonly phase: 'closed' }
+  | { readonly phase: 'rolling' | 'offering'; readonly weapon: BoxWeaponDefinition; remaining: number };
+
 export interface Player extends Body {
   character: CharacterDefinition;
   hp: number;
@@ -32,6 +37,8 @@ export interface Player extends Body {
   invulnerable: number;
   powerUps: ActivePowerUp[];
   perks: OwnedPerk[];
+  /** Arma presa dalla cassa; senza, si usa quella del personaggio. */
+  boxWeapon: BoxWeaponDefinition | undefined;
   buyHeld: boolean;
   /** Prodotto dei modificatori attivi, ricalcolato solo quando cambiano. */
   modifiers: PlayerModifiers;

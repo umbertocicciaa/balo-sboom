@@ -39,6 +39,31 @@ export interface WeaponDefinition {
   readonly range: number;
 }
 
+export type WeaponTier = 'weak' | 'good' | 'strong' | 'legendary';
+
+/** Un'arma che può uscire dalla cassa: prende il posto di quella del personaggio. */
+export interface BoxWeaponDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly icon: string;
+  readonly tier: WeaponTier;
+  /** Probabilità relativa di uscire. */
+  readonly weight: number;
+  /** Nome delle munizioni, usato nei testi: "Coriandoli x2". */
+  readonly ammoName: string;
+  readonly weapon: WeaponDefinition;
+}
+
+export interface WeaponBoxRules {
+  readonly cost: number;
+  /** Secondi in cui la cassa gira prima di mostrare l'arma. */
+  readonly rollTime: number;
+  /** Secondi per decidere se prenderla. */
+  readonly offerTime: number;
+  readonly weapons: readonly BoxWeaponDefinition[];
+}
+
 export interface AbilityDefinition {
   readonly name: string;
   readonly description: string;
@@ -163,6 +188,7 @@ export interface MapDefinition extends Scenery {
   readonly chestSpots: readonly Readonly<Vec2>[];
   /** Dove stanno i distributori, nell'ordine dei potenziamenti in vendita. */
   readonly perkSpots: readonly Readonly<Vec2>[];
+  readonly weaponBoxSpot: Readonly<Vec2>;
 }
 
 export interface WaveRules {
@@ -190,4 +216,5 @@ export interface GameRules {
   readonly chests: ChestRules;
   readonly powerUps: readonly PowerUpDefinition[];
   readonly perks: readonly PerkDefinition[];
+  readonly weaponBox: WeaponBoxRules;
 }

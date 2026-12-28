@@ -1,4 +1,4 @@
-import type { BossDefinition, CharacterDefinition, PerkDefinition, PowerUpDefinition, ZombieDefinition } from './definitions';
+import type { BossDefinition, BoxWeaponDefinition, CharacterDefinition, PerkDefinition, PowerUpDefinition, ZombieDefinition } from './definitions';
 
 /** Fatti accaduti nella simulazione. Grafica, audio e interfaccia reagiscono a questi. */
 export type GameEvent =
@@ -13,5 +13,7 @@ export type GameEvent =
   | { readonly type: 'chestOpened'; readonly x: number; readonly y: number; readonly powerUp: PowerUpDefinition }
   | { readonly type: 'perkBought'; readonly x: number; readonly y: number; readonly perk: PerkDefinition; readonly level: number }
   | { readonly type: 'purchaseDenied' }
+  | { readonly type: 'weaponBoxOpened'; readonly x: number; readonly y: number }
+  | { readonly type: 'weaponRevealed' | 'weaponTaken'; readonly x: number; readonly y: number; readonly weapon: BoxWeaponDefinition }
   | { readonly type: 'waveStarted'; readonly wave: number; readonly bosses: readonly BossDefinition[] }
   | { readonly type: 'waveCleared'; readonly wave: number };

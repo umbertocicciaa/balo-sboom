@@ -43,4 +43,5 @@ export const dublino: MapDefinition = {
   perkSpots: [
     { x: 1000, y: 680 }, { x: 200, y: 420 }, { x: 1800, y: 420 }, { x: 680, y: 1010 }, { x: 1870, y: 1080 }, { x: 500, y: 1400 },
   ],
+  weaponBoxSpot: { x: 1400, y: 1000 },
 };

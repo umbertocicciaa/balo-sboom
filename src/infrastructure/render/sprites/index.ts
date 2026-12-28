@@ -20,6 +20,7 @@ import { snitch } from './snitch';
 import type { ObstacleSprite, Sprite } from './sprite';
 import { topo } from './topo';
 import { crown, pizza, slipper } from './hazards';
+import { arancino, confetti, ndujaBomb, pea, salami, sboomRay, waterDrop, weaponBox, weaponBoxOpen } from './weapons';
 import { brute, king, mini, nonna, pizzaiolo, runner, walker } from './zombies';
 
 /** Le chiavi sono i nomi usati dal campo `sprite` dei contenuti. */
@@ -45,6 +46,15 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   hook,
   'closed-venue': closedVenue,
   chest,
+  'weapon-box': weaponBox,
+  'weapon-box-open': weaponBoxOpen,
+  pea,
+  'water-drop': waterDrop,
+  confetti,
+  arancino,
+  salami,
+  'nduja-bomb': ndujaBomb,
+  'sboom-ray': sboomRay,
   'machine-bergamotto': machine('#8fcf3a', '🍋'),
   'machine-gassosa': machine('#3f8fd6', '🥤'),
   'machine-nduja': machine('#d8432f', '🔥'),

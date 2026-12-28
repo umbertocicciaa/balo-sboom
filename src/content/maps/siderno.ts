@@ -47,4 +47,5 @@ export const siderno: MapDefinition = {
   perkSpots: [
     { x: 1050, y: 560 }, { x: 585, y: 480 }, { x: 1760, y: 500 }, { x: 200, y: 860 }, { x: 1990, y: 820 }, { x: 1500, y: 1020 },
   ],
+  weaponBoxSpot: { x: 1055, y: 150 },
 };

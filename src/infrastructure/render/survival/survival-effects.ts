@@ -1,5 +1,6 @@
 import type { GameEvent } from '../../../domain/survival/model/events';
 import type { Effects } from '../effects';
+import { tierColors } from './weapon-tiers';
 import { abilityVisuals, defaultAbilityVisual } from './ability-visuals';
 
 const KILL_WORDS = ['SPLAT!', 'SBOOM!', 'POF!', 'SCIAFF!'];
@@ -32,6 +33,19 @@ export function showSurvivalEvent(fx: Effects, event: GameEvent): void {
     case 'perkBought':
       fx.burst(event.x, event.y - 20, 26, '#ffc42e', 280);
       fx.ring(event.x, event.y, 100, '#9bd13c');
+      break;
+    case 'weaponBoxOpened':
+      fx.burst(event.x, event.y - 10, 18, '#4fb3ff', 220);
+      break;
+    case 'weaponRevealed': {
+      const color = tierColors[event.weapon.tier];
+      fx.burst(event.x, event.y - 30, 24, color, 260);
+      fx.ring(event.x, event.y - 30, 110, color);
+      if (event.weapon.tier === 'legendary') fx.addShake(12);
+      break;
+    }
+    case 'weaponTaken':
+      fx.ring(event.x, event.y, 70, tierColors[event.weapon.tier]);
       break;
     case 'characterChanged':
       fx.burst(event.x, event.y, 16, '#ffffff', 180);

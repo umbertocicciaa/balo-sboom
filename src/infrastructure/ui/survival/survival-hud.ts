@@ -1,5 +1,5 @@
 import type { HudPort } from '../../../application/ports';
-import type { HudView } from '../../../application/survival/hud-view';
+import type { HudView, OfferView } from '../../../application/survival/hud-view';
 import type { CharacterDefinition } from '../../../domain/survival/model/definitions';
 import { portrait } from '../cards';
 import { byId, el, setText } from '../dom';
@@ -39,10 +39,11 @@ export class SurvivalHud implements HudPort<HudView> {
     this.ability.style.setProperty('--cooldown', hud.abilityCooldown.toFixed(2));
     this.ability.classList.toggle('ready', hud.abilityCooldown === 0);
     if (hud.character.id !== this.shownCharacter) this.showCharacter(hud.character);
-    const chips = hud.powerUps.map((p) => `${p.icon} ${p.name} ${p.seconds}`).join('|');
+    const chips = [hud.weapon?.name, ...hud.powerUps.map((p) => `${p.icon} ${p.name} ${p.seconds}`)].join('|');
     if (chips === this.shownChips) return;
     this.shownChips = chips;
-    this.chips.replaceChildren(...hud.powerUps.map((p) => el('li', 'chip', `${p.icon} ${p.name.split(':')[0]} `, el('b', '', `${p.seconds}s`))));
+    const weapon = hud.weapon ? [el('li', 'chip chip-weapon', `${hud.weapon.icon} ${hud.weapon.name}`)] : [];
+    this.chips.replaceChildren(...weapon, ...hud.powerUps.map((p) => el('li', 'chip', `${p.icon} ${p.name.split(':')[0]} `, el('b', '', `${p.seconds}s`))));
   }
 
   private showPerks(perks: HudView['perks']): void {
@@ -59,7 +60,7 @@ export class SurvivalHud implements HudPort<HudView> {
   }
 
   private showOffer(offer: HudView['offer']): void {
-    const key = offer ? `${offer.name}${offer.level}${offer.affordable}` : '';
+    const key = offer ? `${offer.name}${offer.level}${offer.affordable}${offer.action}` : '';
     if (key === this.shownOffer) return;
     this.shownOffer = key;
     this.buy.hidden = !offer;
@@ -68,7 +69,7 @@ export class SurvivalHud implements HudPort<HudView> {
     this.buy.replaceChildren(
       el('span', 'buy-name', `${offer.icon} ${offer.name}`),
       el('span', 'buy-effect', offer.level > 0 ? `Livello ${offer.level}: ${offer.effect}` : offer.effect),
-      offer.cost === undefined ? el('strong', '', 'Al massimo') : el('strong', '', el('i', 'coin'), ` ${offer.cost} `, el('kbd', '', 'E')),
+      priceTag(offer),
     );
   }
 
@@ -79,4 +80,9 @@ export class SurvivalHud implements HudPort<HudView> {
     setText(byId('ability-icon'), character.ability.icon);
     this.ability.setAttribute('aria-label', `Abilità: ${character.ability.name}`);
   }
+}
+
+function priceTag({ action, cost, affordable }: OfferView): HTMLElement {
+  if (action) return el('strong', '', `${action} `, ...(affordable ? [el('kbd', '', 'E')] : []));
+  return cost === undefined ? el('strong', '', 'Al massimo') : el('strong', '', el('i', 'coin'), ` ${cost} `, el('kbd', '', 'E'));
 }

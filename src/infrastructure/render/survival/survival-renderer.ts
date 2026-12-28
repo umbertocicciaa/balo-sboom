@@ -15,6 +15,7 @@ import type { CanvasSurface } from '../surface';
 import { prefersReducedMotion } from '../surface';
 import type { Theme } from '../themes';
 import { createGround, themeById } from '../themes';
+import { tierColors } from './weapon-tiers';
 import { showSurvivalEvent } from './survival-effects';
 
 interface Drawable {
@@ -103,6 +104,7 @@ export class SurvivalRenderer implements RendererPort<World, GameEvent> {
     for (const m of world.machines) {
       drawables.push({ y: m.y, draw: () => this.blit(this.cache.get(m.perk.sprite), m.x, m.y) });
     }
+    drawables.push({ y: world.map.weaponBoxSpot.y, draw: () => this.drawWeaponBox(world) });
     for (const c of world.chests) {
       drawables.push({ y: c.y, draw: () => this.blit(this.cache.get('chest'), c.x, c.y + Math.sin(world.time * 4) * 3) });
     }
@@ -120,6 +122,33 @@ export class SurvivalRenderer implements RendererPort<World, GameEvent> {
       });
     }
     drawables.push({ y: this.playerPosition.y, draw: () => this.drawPlayer(world) });
+  }
+
+  private drawWeaponBox({ map, weaponBox: box, rules, time }: World): void {
+    const { ctx } = this;
+    const { x, y } = map.weaponBoxSpot;
+    if (!this.isVisible(x, y, 130)) return;
+    this.blit(this.cache.get(box.phase === 'closed' ? 'weapon-box' : 'weapon-box-open'), x, y);
+    if (box.phase === 'closed') return;
+    const { weapons } = rules.weaponBox;
+    // Mentre gira scorrono tutte le armi, sempre più piano, senza svelare quella estratta.
+    const spin = Math.floor((rules.weaponBox.rollTime - box.remaining) * (5 + box.remaining * 3));
+    const shown = box.phase === 'offering' ? box.weapon : weapons[spin % weapons.length]!;
+    const color = box.phase === 'offering' ? tierColors[shown.tier] : '#ffffff';
+    // Negli ultimi secondi lampeggia: sta per sparire.
+    if (box.phase === 'offering' && box.remaining < 3 && Math.floor(time * 8) % 2 === 0) return;
+    const top = y - 58 + Math.sin(time * 4) * 4;
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const [dx, py] of [[-22, y - 8], [-40, top - 34], [40, top - 34], [22, y - 8]] as const) ctx.lineTo(x + dx, py);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(x, top);
+    ctx.scale(1.7, 1.7);
+    this.blit(this.cache.get(shown.weapon.projectile.sprite), 0, 0);
+    ctx.restore();
   }
 
   private drawPlayer({ player, time }: World): void {
@@ -177,13 +206,16 @@ export class SurvivalRenderer implements RendererPort<World, GameEvent> {
 
   private drawScreenOverlay(world: World): void {
     this.surface.toScreenSpace();
-    const { player, machines, chests, coins } = world;
+    const { player, machines, chests, coins, map, rules, weaponBox } = world;
+    const boxUseful = !player.boxWeapon && weaponBox.phase === 'closed' && coins >= rules.weaponBox.cost;
     this.drawArrow(chests, '#ffc42e', 0.32);
-    this.drawArrow(machines.filter(({ perk }) => coins >= (nextCost(player, perk) ?? Infinity)), '#9bd13c', 0.4);
+    const affordable = machines.filter(({ perk }) => coins >= (nextCost(player, perk) ?? Infinity));
+    this.drawArrow(affordable, '#9bd13c', 0.4);
+    if (boxUseful) this.drawArrow([map.weaponBoxSpot], '#4fb3ff', 0.48);
     if (this.hurt > 0) this.surface.tint(`rgba(226, 62, 87, ${this.hurt * 0.7})`);
   }
 
-  /** Freccia verso l'obiettivo più vicino, se non è già visibile. Gialla: chest. Verde: un acquisto alla tua portata. */
+  /** Freccia verso l'obiettivo più vicino, se non è già visibile. Gialla: chest. Verde: un acquisto alla tua portata. Azzurra: la cassa delle armi. */
   private drawArrow(targets: readonly Vec2[], color: string, distance: number): void {
     const { ctx, camera } = this;
     const from = this.playerPosition;

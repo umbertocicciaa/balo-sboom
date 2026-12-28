@@ -4,7 +4,7 @@ import { Stick } from '../stick';
 
 const AIM_DEADZONE = 0.35;
 
-/** Metà sinistra: movimento. Metà destra: mira manuale (facoltativa). Pulsanti: abilità e acquisto. */
+/** Il primo dito muove, ovunque tocchi; un secondo dito mira a mano (facoltativo). Pulsanti: abilità e acquisto. */
 export class TouchInput implements InputPort<PlayerIntent> {
   private readonly move: Stick;
   private readonly aim: Stick;
@@ -18,8 +18,7 @@ export class TouchInput implements InputPort<PlayerIntent> {
 
     canvas.addEventListener('pointerdown', (e) => {
       if (!this.active || e.pointerType === 'mouse') return;
-      const stick = e.clientX < innerWidth / 2 ? this.move : this.aim;
-      if (stick.pointerId === undefined) stick.press(e);
+      [this.move, this.aim].find((s) => s.pointerId === undefined)?.press(e);
     });
     addEventListener('pointermove', (e) => this.stickOf(e)?.drag(e));
     for (const type of ['pointerup', 'pointercancel'] as const) {
