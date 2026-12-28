@@ -19,7 +19,8 @@ import { pescatore } from './pescatore';
 import { snitch } from './snitch';
 import type { ObstacleSprite, Sprite } from './sprite';
 import { topo } from './topo';
-import { boss, brute, runner, walker } from './zombies';
+import { crown, pizza, slipper } from './hazards';
+import { brute, king, mini, nonna, pizzaiolo, runner, walker } from './zombies';
 
 /** Le chiavi sono i nomi usati dal campo `sprite` dei contenuti. */
 export const sprites: Readonly<Record<string, Sprite>> = {
@@ -53,7 +54,13 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   'zombie-walker': walker,
   'zombie-runner': runner,
   'zombie-brute': brute,
-  'zombie-boss': boss,
+  'zombie-mini': mini,
+  'zombie-nonna': nonna,
+  'zombie-pizzaiolo': pizzaiolo,
+  'zombie-king': king,
+  slipper,
+  pizza,
+  crown,
 };
 
 /** Ostacoli e decorazioni delle mappe. */

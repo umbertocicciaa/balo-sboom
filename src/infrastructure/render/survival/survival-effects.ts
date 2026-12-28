@@ -19,6 +19,9 @@ export function showSurvivalEvent(fx: Effects, event: GameEvent): void {
       if (big || Math.random() < 0.16) fx.word(event.x, event.y - 30, KILL_WORDS[Math.floor(Math.random() * KILL_WORDS.length)]!);
       break;
     }
+    case 'zombieThrew':
+      fx.ring(event.x, event.y, event.zombie.radius * 2, '#ff5a3c');
+      break;
     case 'playerHit':
       fx.addShake(8);
       break;
@@ -39,7 +42,7 @@ export function showSurvivalEvent(fx: Effects, event: GameEvent): void {
       (abilityVisuals[event.character.sprite] ?? defaultAbilityVisual)(fx, event.x, event.y, event.angle);
       break;
     case 'waveStarted':
-      if (event.boss) fx.addShake(14);
+      if (event.bosses.length > 0) fx.addShake(14);
       break;
     default:
       break;

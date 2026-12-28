@@ -61,6 +61,21 @@ export interface CharacterDefinition {
   readonly ability: AbilityDefinition;
 }
 
+/** Un oggetto lanciato contro il giocatore: vola dritto e si rompe contro gli ostacoli, quindi si può schivare. */
+export type HazardDefinition = Pick<ProjectileDefinition, 'sprite' | 'speed' | 'damage' | 'radius' | 'lifetime'>;
+
+export interface ThrowDefinition {
+  readonly hazard: HazardDefinition;
+  /** Secondi fra un lancio e il successivo, caricamento compreso. */
+  readonly interval: number;
+  /** Secondi in cui sta fermo a caricare: il preavviso per chi deve schivare. */
+  readonly windup: number;
+  readonly range: number;
+  readonly count: number;
+  /** Angolo fra un oggetto e il successivo, in radianti. */
+  readonly spread: number;
+}
+
 export interface ZombieDefinition {
   readonly id: string;
   readonly sprite: string;
@@ -74,6 +89,30 @@ export interface ZombieDefinition {
   /** 0 = si sposta facilmente, 1 = immune alle spinte. */
   readonly knockbackResistance: number;
   readonly behavior: ZombieBehavior;
+  /** Se presente, si ferma ogni tanto a lanciare qualcosa. */
+  readonly throws?: ThrowDefinition;
+}
+
+export interface BossDefinition extends ZombieDefinition {
+  /** Come viene annunciato, articolo compreso: "la Nonna Zombie". */
+  readonly name: string;
+  readonly throws: ThrowDefinition;
+}
+
+export interface SpawnEntry {
+  readonly zombie: ZombieDefinition;
+  readonly weight: number;
+  readonly fromWave: number;
+  /** Quanti ne arrivano insieme; il branco vale come un solo zombie dell'ondata. */
+  readonly pack?: number;
+}
+
+export interface BossRules {
+  /** Si alternano in quest'ordine. */
+  readonly lineup: readonly BossDefinition[];
+  readonly everyWaves: number;
+  /** Quanti arrivano insieme; `appearance` conta le ondate con boss, da 1. */
+  readonly count: (appearance: number) => number;
 }
 
 export interface PlayerModifiers {
@@ -133,8 +172,8 @@ export interface WaveRules {
   readonly spawnInterval: (wave: number) => number;
   readonly hpMultiplier: (wave: number) => number;
   readonly speedMultiplier: (wave: number) => number;
-  readonly spawnTable: readonly { readonly zombie: ZombieDefinition; readonly weight: number; readonly fromWave: number }[];
-  readonly boss: { readonly zombie: ZombieDefinition; readonly everyWaves: number };
+  readonly spawnTable: readonly SpawnEntry[];
+  readonly bosses: BossRules;
 }
 
 export interface ChestRules {

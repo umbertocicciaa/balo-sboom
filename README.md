@@ -2,7 +2,7 @@
 
 Giochi a cartoni da browser: telefono, tablet e computer. Dalla home si sceglie la modalità:
 
-- **Sopravvivenza**: ondate di zombie, chest, monete e potenziamenti.
+- **Sopravvivenza**: ondate di zombie, boss che lanciano oggetti da schivare, chest, monete e potenziamenti.
 - **Uno contro uno**: picchiaduro alla Tekken, con energia da caricare e mosse finali, contro l'avversario che scegli tu.
 
 TypeScript + Canvas 2D, nessuna dipendenza a runtime.
@@ -75,6 +75,8 @@ Home, schermata delle scelte, pausa, risultato, record e salvataggi funzionano d
 Menu, cambio in partita, tasto numerico, picchiaduro e test lo prendono da soli. Per dargli uno stile di mossa finale o una forza diversa: `src/content/fight/fighters.ts`; i colori dei guanti: `render/fight/gloves.ts`.
 
 **Nuova abilità**: una funzione in `src/domain/survival/abilities`, da usare nel campo `ability.activate`. Allo stesso modo `hit-effects` (cosa fa un proiettile quando colpisce) e `behaviors` (come si muove uno zombie).
+
+**Nuovo zombie o boss**: una voce in `src/content/zombies/index.ts` e il disegno in `sprites/zombies.ts`, registrato in `sprites/index.ts`. Poi `src/content/rules.ts` decide quando arriva: `spawnTable` per gli zombie (`pack` = quanti insieme), `bosses` per i boss. Il campo `throws` fa lanciare oggetti a qualsiasi zombie (i loro disegni stanno in `sprites/hazards.ts`); i test controllano che anche il personaggio più lento riesca a schivarli.
 
 **Nuova mappa**: un file in `src/content/maps`, aggiunto a `maps/index.ts`. Gli ostacoli `low` (acqua) fermano chi cammina ma non i colpi; le `decorations` sono disegni a terra. I disegni stanno in `sprites/obstacles`, il terreno in `render/themes.ts`. I test controllano che chest e partenza siano raggiungibili e che nessuno zombie resti incastrato.
 

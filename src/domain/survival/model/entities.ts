@@ -1,5 +1,5 @@
 import type { Vec2 } from '../../math/vec2';
-import type { CharacterDefinition, PerkDefinition, PlayerModifiers, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from './definitions';
+import type { CharacterDefinition, HazardDefinition, PerkDefinition, PlayerModifiers, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from './definitions';
 
 /** `prevX/prevY` servono al renderer per interpolare fra due passi di simulazione. */
 interface Body extends Vec2 {
@@ -51,15 +51,27 @@ export interface Zombie extends Body {
   slowRemaining: number;
   /** Tempo dall'ultimo colpo subìto, per il lampeggio. */
   hitFlash: number;
+  /** Secondi al prossimo lancio, per chi lancia. */
+  throwIn: number;
+  /** Sta caricando il lancio: fermo e ben visibile. */
+  winding: boolean;
 }
 
-export interface Projectile extends Body {
+/** Ciò che vola, di chiunque sia. */
+export interface Flying extends Body {
   alive: boolean;
-  definition: ProjectileDefinition;
   vx: number;
   vy: number;
-  damage: number;
   remaining: number;
+}
+
+export interface Hazard extends Flying {
+  definition: HazardDefinition;
+}
+
+export interface Projectile extends Flying {
+  definition: ProjectileDefinition;
+  damage: number;
   pierceLeft: number;
   bouncesLeft: number;
   hitIds: number[];

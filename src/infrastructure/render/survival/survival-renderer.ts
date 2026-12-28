@@ -3,6 +3,7 @@ import type { Vec2 } from '../../../domain/math/vec2';
 import type { Obstacle } from '../../../domain/scenery';
 import { nextCost } from '../../../domain/survival/model/shop';
 import type { GameEvent } from '../../../domain/survival/model/events';
+import type { Flying } from '../../../domain/survival/model/entities';
 import type { World } from '../../../domain/survival/model/world';
 import { Camera } from './camera';
 import { Effects } from '../effects';
@@ -72,7 +73,8 @@ export class SurvivalRenderer implements RendererPort<World, GameEvent> {
     this.collectDrawables(world, alpha);
     this.drawables.sort((a, b) => a.y - b.y);
     for (const d of this.drawables) d.draw();
-    this.drawProjectiles(world, alpha);
+    for (const p of world.projectiles.active) this.drawFlying(p, p.definition.sprite, world.time, alpha);
+    for (const h of world.hazards.active) this.drawFlying(h, h.definition.sprite, world.time, alpha, h.definition.radius);
     this.effects.draw(ctx, frameTime);
     this.hurt = Math.max(0, this.hurt - frameTime);
     this.drawScreenOverlay(world);
@@ -111,6 +113,7 @@ export class SurvivalRenderer implements RendererPort<World, GameEvent> {
         y,
         draw: () => {
           const { definition, speed, age, id } = z;
+          if (z.winding) this.drawDanger(x, y, definition.radius * 1.7, world.time);
           this.blit(this.cache.get(definition.sprite, age * (speed / 45) + id * 0.37, z.hitFlash > 0), x, y, x > world.player.x);
           if (z.hp < z.maxHp && definition.hp > 100) this.drawHealthBar(x, y - definition.radius * 2.4, definition.radius * 2, z.hp / z.maxHp);
         },
@@ -137,20 +140,31 @@ export class SurvivalRenderer implements RendererPort<World, GameEvent> {
     ctx.globalAlpha = 1;
   }
 
-  private drawProjectiles({ projectiles, time }: World, alpha: number): void {
+  /** Con `danger` disegna sotto l'alone di ciò che va schivato, largo in proporzione al raggio indicato. */
+  private drawFlying(body: Flying, sprite: string, time: number, alpha: number, danger = 0): void {
     const { ctx } = this;
-    for (const p of projectiles.active) {
-      const { x, y } = lerp(p, alpha);
-      if (!this.isVisible(x, y, 30)) continue;
-      ctx.save();
-      ctx.translate(x, y);
-      const { motion } = spriteById(p.definition.sprite);
-      if (motion === 'spin') ctx.rotate(time * 11 * (p.vx < 0 ? -1 : 1));
-      else if (motion !== 'upright') ctx.rotate(Math.atan2(p.vy, p.vx));
-      if (motion === 'flying' && p.vx < 0) ctx.scale(1, -1);
-      this.blit(this.cache.get(p.definition.sprite, time * 4), 0, 0);
-      ctx.restore();
-    }
+    const { x, y } = lerp(body, alpha);
+    if (!this.isVisible(x, y, 30)) return;
+    if (danger > 0) this.drawDanger(x, y, danger * 1.7, time);
+    ctx.save();
+    ctx.translate(x, y);
+    const { motion } = spriteById(sprite);
+    if (motion === 'spin') ctx.rotate(time * 11 * (body.vx < 0 ? -1 : 1));
+    else if (motion !== 'upright') ctx.rotate(Math.atan2(body.vy, body.vx));
+    if (motion === 'flying' && body.vx < 0) ctx.scale(1, -1);
+    this.blit(this.cache.get(sprite, time * 4), 0, 0);
+    ctx.restore();
+  }
+
+  private drawDanger(x: number, y: number, radius: number, time: number): void {
+    const { ctx } = this;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * (1 + Math.sin(time * 18) * 0.08), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 60, 40, 0.3)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ff3c28';
+    ctx.stroke();
   }
 
   private drawHealthBar(x: number, y: number, width: number, ratio: number): void {

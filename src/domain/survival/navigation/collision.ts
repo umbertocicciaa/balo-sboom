@@ -52,6 +52,9 @@ export function circleVsObstacle(o: Obstacle, x: number, y: number, radius: numb
   return true;
 }
 
+/** Chi vola passa sopra agli ostacoli bassi, chi cammina no. */
+export type Travel = 'walking' | 'flying';
+
 const contact: Contact = { nx: 0, ny: 0, depth: 0 };
 
 /** Tiene il corpo dentro la mappa e fuori dagli ostacoli. */
@@ -66,8 +69,8 @@ export function resolveAgainstMap(map: MapDefinition, body: Vec2, radius: number
   body.y = clamp(body.y, radius, map.height - radius);
 }
 
-export function touchesObstacle(map: MapDefinition, x: number, y: number, radius: number): boolean {
-  return map.obstacles.some((o) => circleVsObstacle(o, x, y, radius, contact));
+export function touchesObstacle(map: MapDefinition, x: number, y: number, radius: number, travel: Travel = 'walking'): boolean {
+  return map.obstacles.some((o) => !(o.low && travel === 'flying') && circleVsObstacle(o, x, y, radius, contact));
 }
 
 export function isFree(map: MapDefinition, x: number, y: number, radius: number): boolean {
@@ -76,8 +79,9 @@ export function isFree(map: MapDefinition, x: number, y: number, radius: number)
 }
 
 /** Vero se un corpo di raggio `radius` può andare dritto da A a B. */
-export function hasClearPath(map: MapDefinition, a: Vec2, b: Vec2, radius: number): boolean {
+export function hasClearPath(map: MapDefinition, a: Vec2, b: Vec2, radius: number, travel: Travel = 'walking'): boolean {
   for (const o of map.obstacles) {
+    if (o.low && travel === 'flying') continue;
     if (o.shape === 'circle' ? segmentHitsCircle(a, b, o, o.radius + radius) : segmentHitsRect(a, b, o, o.width / 2 + radius, o.height / 2 + radius)) return false;
   }
   return true;

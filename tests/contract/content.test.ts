@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '../../src/content';
-import { walker, zombies } from '../../src/content/zombies';
+import { bosses, mini, walker, zombies } from '../../src/content/zombies';
 import { FlowField } from '../../src/domain/survival/navigation/flow-field';
 import { isFree } from '../../src/domain/survival/navigation/collision';
 import { obstacleSprites, sprites } from '../../src/infrastructure/render/sprites';
@@ -41,6 +41,24 @@ describe.each(zombies.map((z) => [z.id, z] as const))('zombie %s', (_, z) => {
     for (const v of [z.hp, z.speed, z.damage, z.score, z.coins]) expect(v).toBeGreaterThan(0);
     expect(z.radius).toBeLessThanOrEqual(50);
   });
+});
+
+describe.each(bosses.map((b) => [b.id, b] as const))('boss %s', (_, b) => {
+  it('lancia qualcosa di disegnato, con preavviso e più lento dei colpi del giocatore', () => {
+    const { hazard, windup, interval, range, count } = b.throws;
+    expect(sprites).toHaveProperty([hazard.sprite]);
+    expect(b.name).not.toBe('');
+    expect(windup).toBeGreaterThanOrEqual(0.4);
+    expect(interval).toBeGreaterThan(windup);
+    expect(count).toBeGreaterThan(0);
+    expect(hazard.speed).toBeLessThan(400);
+    // Deve arrivare almeno fin dove il boss prova a lanciarlo.
+    expect(hazard.speed * hazard.lifetime).toBeGreaterThan(range);
+  });
+});
+
+it('i mini zombie corrono più di qualsiasi personaggio', () => {
+  expect(mini.speed).toBeGreaterThan(Math.max(...characters.map((c) => c.speed)));
 });
 
 describe.each(maps.map((m) => [m.id, m] as const))('mappa %s', (_, m) => {
@@ -97,6 +115,8 @@ it('le ondate diventano più difficili e restano possibili', () => {
   for (let w = 1; w < 60; w++) {
     expect(rules.waves.zombieCount(w + 1)).toBeGreaterThanOrEqual(rules.waves.zombieCount(w));
     expect(rules.waves.spawnInterval(w)).toBeGreaterThan(0);
+    expect(rules.waves.bosses.count(w)).toBeGreaterThan(0);
+    expect(rules.waves.bosses.count(w)).toBeLessThanOrEqual(bosses.length);
     expect(rules.waves.hpMultiplier(w)).toBeGreaterThanOrEqual(1);
     expect(rules.waves.speedMultiplier(w + 1)).toBeGreaterThanOrEqual(rules.waves.speedMultiplier(w));
     // Dallo zombie comune si deve sempre poter scappare, anche col personaggio più lento.

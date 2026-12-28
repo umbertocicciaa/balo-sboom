@@ -5,6 +5,7 @@ export const survivalTones: Partial<Record<GameEvent['type'], Tone>> = {
   shotFired: { from: 620, to: 240, duration: 0.07, volume: 0.05, wave: 'square' },
   zombieHit: { from: 190, to: 90, duration: 0.06, volume: 0.06, wave: 'triangle' },
   zombieKilled: { from: 260, to: 50, duration: 0.18, volume: 0.12, wave: 'sawtooth' },
+  zombieThrew: { from: 380, to: 760, duration: 0.16, volume: 0.13, wave: 'triangle' },
   playerHit: { from: 170, to: 60, duration: 0.25, volume: 0.22, wave: 'sawtooth' },
   playerDied: { from: 440, to: 400, duration: 0.18, volume: 0.18, wave: 'triangle', melody: [1, 0.84, 0.67, 0.5] },
   abilityUsed: { from: 130, to: 900, duration: 0.3, volume: 0.16, wave: 'sawtooth' },

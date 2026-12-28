@@ -1,4 +1,4 @@
-import type { CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/survival/model/definitions';
+import type { BossDefinition, CharacterDefinition, GameRules, MapDefinition, PerkDefinition, PowerUpDefinition, ProjectileDefinition, ZombieDefinition } from '../src/domain/survival/model/definitions';
 import type { World } from '../src/domain/survival/model/world';
 import { createWorld } from '../src/domain/survival/model/world';
 import { chase } from '../src/domain/survival/behaviors/chase';
@@ -19,6 +19,11 @@ export const dummy = (over: Partial<ZombieDefinition> = {}): ZombieDefinition =>
   id: 'dummy', sprite: 'dummy', hp: 30, speed: 60, damage: 10, radius: 15, score: 7, coins: 3, knockbackResistance: 0, behavior: chase(), ...over,
 });
 
+export const thrower = (over: Partial<BossDefinition> = {}): BossDefinition => ({
+  ...dummy(), id: 'boss', name: 'il Capo',
+  throws: { hazard: { sprite: 'sasso', speed: 300, damage: 10, radius: 10, lifetime: 2 }, interval: 2, windup: 0.5, range: 500, count: 1, spread: 0 }, ...over,
+});
+
 export const field = (over: Partial<MapDefinition> = {}): MapDefinition => ({
   id: 'field', name: '', description: '', theme: '', width: 2000, height: 2000, playerStart: { x: 1000, y: 1000 }, obstacles: [], chestSpots: [], perkSpots: [], ...over,
 });
@@ -32,7 +37,7 @@ export const perk = (over: Partial<PerkDefinition> = {}): PerkDefinition => ({
 export const quietRules = (over: Partial<GameRules> = {}): GameRules => ({
   waves: {
     firstDelay: Infinity, breakDuration: 1, zombieCount: () => 2, spawnInterval: () => 0.1, hpMultiplier: () => 1, speedMultiplier: () => 1,
-    spawnTable: [{ zombie: dummy(), weight: 1, fromWave: 1 }], boss: { zombie: dummy({ id: 'boss' }), everyWaves: 2 },
+    spawnTable: [{ zombie: dummy(), weight: 1, fromWave: 1 }], bosses: { lineup: [thrower()], everyWaves: 2, count: () => 1 },
   },
   chests: { firstDelay: Infinity, interval: 1, chance: 1, maxOnMap: 2 },
   powerUps: [boost()],

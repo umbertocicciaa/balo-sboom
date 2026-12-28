@@ -4,6 +4,7 @@ import { distanceSq } from '../../math/vec2';
 import { damageZombie } from '../model/actions';
 import type { Projectile } from '../model/entities';
 import type { World } from '../model/world';
+import { advance } from './advance';
 import type { System } from './system';
 
 const LARGEST_ZOMBIE_RADIUS = 50;
@@ -13,16 +14,8 @@ export const projectileFlight: System = {
   update(world, dt) {
     for (const p of world.projectiles.active) {
       if (!p.alive) continue;
-      p.prevX = p.x;
-      p.prevY = p.y;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.remaining -= dt;
-      if (p.remaining <= 0 || p.x < 0 || p.y < 0 || p.x > world.map.width || p.y > world.map.height) {
-        p.alive = false;
-        continue;
-      }
-      hitObstacles(world, p);
+      advance(world.map, p, dt);
+      if (p.alive) hitObstacles(world, p);
       if (p.alive) hitZombies(world, p);
     }
   },

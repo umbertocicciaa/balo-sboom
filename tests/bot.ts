@@ -1,3 +1,4 @@
+import type { Vec2 } from '../src/domain/math/vec2';
 import { nextCost } from '../src/domain/survival/model/shop';
 import type { World } from '../src/domain/survival/model/world';
 
@@ -17,6 +18,9 @@ export function botIntent(world: World): void {
     x += (dx / d) * w - (dy / d) * w * 0.5;
     y += (dy / d) * w + (dx / d) * w * 0.5;
   }
+  const dodge = dodgeDirection(world);
+  x += dodge.x * 3;
+  y += dodge.y * 3;
   const shop = world.machines.find((m) => world.coins >= (nextCost(player, m.perk) ?? Infinity));
   const goal = shop ?? world.chests[0];
   if (goal && threat < 2) {
@@ -28,4 +32,21 @@ export function botIntent(world: World): void {
   intent.moveY = y;
   intent.ability = threat > 2;
   intent.buy = !player.buyHeld;
+}
+
+/** Di fianco alla traiettoria degli oggetti che stanno per colpirlo; zero se nessuno è in arrivo. */
+export function dodgeDirection({ player, hazards }: World): Vec2 {
+  const out = { x: 0, y: 0 };
+  for (const h of hazards.active) {
+    const dx = player.x - h.x;
+    const dy = player.y - h.y;
+    const speed = Math.hypot(h.vx, h.vy);
+    const ahead = (dx * h.vx + dy * h.vy) / speed;
+    const side = (dy * h.vx - dx * h.vy) / speed;
+    if (ahead < 0 || ahead > 260 || Math.abs(side) > 50) continue;
+    const away = side < 0 ? -1 : 1;
+    out.x -= (h.vy / speed) * away;
+    out.y += (h.vx / speed) * away;
+  }
+  return out;
 }

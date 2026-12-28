@@ -21,7 +21,7 @@ export const zombieMovement: System = {
       z.slowRemaining = Math.max(0, z.slowRemaining - dt);
 
       z.definition.behavior(world, z, direction);
-      const speed = z.speed * (z.slowRemaining > 0 ? z.slowFactor : 1);
+      const speed = z.winding ? 0 : z.speed * (z.slowRemaining > 0 ? z.slowFactor : 1);
       z.x += (direction.x * speed + z.pushX) * dt;
       z.y += (direction.y * speed + z.pushY) * dt;
       z.pushX *= damping;

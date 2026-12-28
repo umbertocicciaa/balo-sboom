@@ -1,5 +1,6 @@
 import type { World } from '../model/world';
 import { chests } from './chests';
+import { hazardFlight } from './hazard-flight';
 import { perkShop } from './perk-shop';
 import { playerAbility } from './player-ability';
 import { playerMovement } from './player-movement';
@@ -10,6 +11,7 @@ import type { System } from './system';
 import { waveDirector } from './wave-director';
 import { zombieAttack } from './zombie-attack';
 import { zombieMovement } from './zombie-movement';
+import { zombieThrow } from './zombie-throw';
 
 /** L'ordine conta: chi si muove prima, chi colpisce dopo. */
 export const defaultSystems: readonly System[] = [
@@ -19,7 +21,9 @@ export const defaultSystems: readonly System[] = [
   playerAbility,
   waveDirector,
   zombieMovement,
+  zombieThrow,
   projectileFlight,
+  hazardFlight,
   zombieAttack,
   chests,
   perkShop,
@@ -30,4 +34,5 @@ export function stepWorld(world: World, dt: number, systems: readonly System[] =
   for (const system of systems) system.update(world, dt);
   world.zombies.sweep();
   world.projectiles.sweep();
+  world.hazards.sweep();
 }

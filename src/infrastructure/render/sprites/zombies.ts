@@ -65,7 +65,66 @@ export const brute = zombie({
   extra: (ctx) => line(ctx, 2.5, INK, -8, -12, -4, -6),
 });
 
-export const boss = zombie({
+/** Testone, ciuccio e gambette: piccolo ma si riconosce subito. */
+export const mini = zombie({
+  scale: 0.56, skin: '#ff9d5c', shirt: '#fff6dc', width: 9,
+  extra(ctx) {
+    ellipse(ctx, 9, -2, 6.5);
+    ink(ctx, '#3fa9f5', 3);
+    ellipse(ctx, 11, -2, 2.5);
+    ink(ctx, '#fff', 2);
+    line(ctx, 4, INK, 0, -30, 3, -38);
+  },
+});
+
+export const nonna = zombie({
+  scale: 1.65, skin: '#b9cf8f', shirt: '#c2417c', width: 17,
+  extra(ctx) {
+    // chignon e capelli grigi
+    ellipse(ctx, -9, -31, 7);
+    ink(ctx, '#d5d3de', 2.5);
+    ctx.beginPath();
+    ctx.arc(0, -14, 16.5, Math.PI * 0.95, Math.PI * 1.8);
+    ctx.quadraticCurveTo(0, -22, -16, -10);
+    ink(ctx, '#d5d3de', 2.5);
+    // occhiali
+    for (const [x, r] of [[3, 7.5], [15, 5.5]] as const) {
+      ellipse(ctx, x, -12, r);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#7a4a1e';
+      ctx.stroke();
+    }
+    // grembiule a pois
+    box(ctx, -9, 3, 18, 14, 3);
+    ink(ctx, '#fff6dc', 2);
+    ctx.fillStyle = '#e23e57';
+    for (const [x, y] of [[-5, 7], [1, 11], [5, 6], [-4, 14]] as const) ctx.fillRect(x, y, 2, 2);
+  },
+});
+
+export const pizzaiolo = zombie({
+  scale: 1.8, skin: '#7fc4a0', shirt: '#ffffff', width: 19,
+  extra(ctx) {
+    // cappello da cuoco
+    ctx.beginPath();
+    ctx.moveTo(-11, -22);
+    ctx.bezierCurveTo(-24, -34, -10, -42, -3, -36);
+    ctx.bezierCurveTo(2, -44, 14, -41, 13, -34);
+    ctx.bezierCurveTo(22, -31, 17, -23, 12, -22);
+    ctx.closePath();
+    ink(ctx, '#ffffff', 2.5);
+    box(ctx, -12, -25, 25, 6, 2);
+    ink(ctx, '#e23e57', 2);
+    // baffi e macchia di pomodoro
+    line(ctx, 4, INK, 8, -6, 0, -4);
+    line(ctx, 4, INK, 8, -6, 17, -5);
+    ellipse(ctx, -5, 8, 4, 3);
+    ctx.fillStyle = '#e23e57';
+    ctx.fill();
+  },
+});
+
+export const king = zombie({
   scale: 1.85, skin: '#a884e0', shirt: '#2f2a45', width: 18,
   extra(ctx) {
     // corona

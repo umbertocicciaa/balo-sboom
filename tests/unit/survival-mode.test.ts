@@ -4,7 +4,7 @@ import { powerUpLabel, toHudView } from '../../src/application/survival/hud-view
 import { SurvivalMode } from '../../src/application/survival/survival-mode';
 import { applyPowerUp, damagePlayer } from '../../src/domain/survival/model/actions';
 import { fakePorts } from '../fakes';
-import { boost, DT, field, hero, perk, quietRules, world } from '../helpers';
+import { boost, DT, field, hero, perk, quietRules, thrower, world } from '../helpers';
 
 function setup() {
   const ports = fakePorts();
@@ -49,8 +49,9 @@ describe('SurvivalMode', () => {
 describe('annunci', () => {
   it('raccontano solo ciò che conta', () => {
     const say = (e: Parameters<typeof announcementOf>[0]) => announcementOf(e, hero({ ammoName: 'Caccole' }));
-    expect(say({ type: 'waveStarted', wave: 5, boss: true })).toContain('Re Zombie');
-    expect(say({ type: 'waveStarted', wave: 2, boss: false })).toBe('Ondata 2');
+    expect(say({ type: 'waveStarted', wave: 5, bosses: [thrower()] })).toBe('Ondata 5: arriva il Capo!');
+    expect(say({ type: 'waveStarted', wave: 9, bosses: [thrower(), thrower({ name: 'la Zia' }), thrower({ name: 'il Nonno' })] })).toBe('Ondata 9: arrivano il Capo, la Zia e il Nonno!');
+    expect(say({ type: 'waveStarted', wave: 2, bosses: [] })).toBe('Ondata 2');
     expect(say({ type: 'waveCleared', wave: 2 })).toContain('superata');
     expect(say({ type: 'chestOpened', x: 0, y: 0, powerUp: boost() })).toContain('Caccole x2');
     expect(say({ type: 'perkBought', x: 0, y: 0, perk: perk(), level: 1 })).toContain('Perk');

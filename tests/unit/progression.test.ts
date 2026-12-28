@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { World } from '../../src/domain/survival/model/world';
 import { chests } from '../../src/domain/survival/systems/chests';
 import { waveDirector } from '../../src/domain/survival/systems/wave-director';
-import { boost, eventsOf, field, quietRules, world } from '../helpers';
+import { zombieMovement } from '../../src/domain/survival/systems/zombie-movement';
+import { boost, dummy, eventsOf, field, quietRules, thrower, world } from '../helpers';
 
 const run = (w: World, seconds: number): void => {
   for (let i = 0; i < seconds * 60; i++) {
@@ -31,9 +32,33 @@ describe('ondate', () => {
     killAll(w);
     run(w, 3);
     expect(eventsOf(w, 'waveCleared')).toEqual([{ type: 'waveCleared', wave: 1 }]);
-    expect(eventsOf(w, 'waveStarted').at(-1)).toEqual({ type: 'waveStarted', wave: 2, boss: true });
+    expect(eventsOf(w, 'waveStarted').at(-1)).toMatchObject({ type: 'waveStarted', wave: 2, bosses: [{ id: 'boss' }] });
     expect(w.zombies.active.filter((z) => z.definition.id === 'boss')).toHaveLength(1);
     expect(w.zombies.active).toHaveLength(3);
+  });
+
+  it('i boss si alternano e arrivano in numero crescente', () => {
+    const lineup = [thrower({ id: 'a' }), thrower({ id: 'b' }), thrower({ id: 'c' })];
+    const w = world({ rules: quietRules({ waves: { ...rules.waves, bosses: { lineup, everyWaves: 2, count: (n) => n } } }) });
+    const arrived: string[][] = [];
+    while (w.wave.number < 6) {
+      run(w, 3);
+      arrived[w.wave.number] = w.zombies.active.map((z) => z.definition.id).filter((id) => id !== 'dummy');
+      killAll(w);
+    }
+    expect(arrived.slice(1)).toEqual([[], ['a'], [], ['b', 'c'], [], ['c', 'a', 'b']]);
+  });
+
+  it('un branco arriva tutto insieme e vale come un solo zombie', () => {
+    const spawnTable = [{ zombie: dummy(), weight: 1, fromWave: 1, pack: 3 }];
+    const w = world({ rules: quietRules({ waves: { ...rules.waves, spawnTable, spawnInterval: () => 1 } }) });
+    run(w, 1.5);
+    expect(w.zombies.active).toHaveLength(3);
+    for (let i = 0; i < 30; i++) zombieMovement.update(w, 1 / 60);
+    const [a, b] = w.zombies.active;
+    expect(Math.hypot(a!.x - b!.x, a!.y - b!.y), 'si allargano').toBeGreaterThan(10);
+    run(w, 5);
+    expect(w.zombies.active).toHaveLength(6);
   });
 
   it('funzionano anche con il giocatore in un angolo', () => {

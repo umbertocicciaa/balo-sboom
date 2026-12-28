@@ -1,4 +1,4 @@
-import type { CharacterDefinition } from '../../domain/survival/model/definitions';
+import type { BossDefinition, CharacterDefinition } from '../../domain/survival/model/definitions';
 import type { GameEvent } from '../../domain/survival/model/events';
 import { powerUpLabel } from './hud-view';
 
@@ -10,10 +10,16 @@ export function announcementOf(event: GameEvent, character: CharacterDefinition)
     case 'perkBought':
       return `${event.perk.icon} ${event.perk.name}`;
     case 'waveStarted':
-      return event.boss ? `Ondata ${event.wave}: arriva il Re Zombie!` : `Ondata ${event.wave}`;
+      return event.bosses.length > 0 ? `Ondata ${event.wave}: ${arrival(event.bosses)}!` : `Ondata ${event.wave}`;
     case 'waveCleared':
       return 'Ondata superata!';
     default:
       return undefined;
   }
+}
+
+function arrival(bosses: readonly BossDefinition[]): string {
+  const names = bosses.map((b) => b.name);
+  const last = names.pop();
+  return names.length > 0 ? `arrivano ${names.join(', ')} e ${last}` : `arriva ${last}`;
 }

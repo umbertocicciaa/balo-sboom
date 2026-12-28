@@ -3,7 +3,8 @@ import { content } from '../../src/content';
 import { zombies } from '../../src/content/zombies';
 import { isFree } from '../../src/domain/survival/navigation/collision';
 import { createWorld, spawnZombie } from '../../src/domain/survival/model/world';
-import { stepWorld } from '../../src/domain/survival/systems/pipeline';
+import { defaultSystems, stepWorld } from '../../src/domain/survival/systems/pipeline';
+import { zombieThrow } from '../../src/domain/survival/systems/zombie-throw';
 import { DT, quietRules } from '../helpers';
 
 const { characters, maps } = content;
@@ -11,6 +12,8 @@ const { characters, maps } = content;
 // Uno zombie bloccato dietro un muro impedirebbe per sempre la fine dell'ondata.
 /** Un file per gruppo di mappe, che Vitest esegue in parallelo. */
 const SHARDS = 3;
+/** Senza lanci: conta arrivare a toccarlo, non colpirlo da lontano. */
+const onFoot = defaultSystems.filter((s) => s !== zombieThrow);
 
 export const reachabilitySuite = (shard: number): void =>
   describe.each(maps.filter((_, i) => i % SHARDS === shard).map((m) => [m.id, m] as const))('sulla mappa %s nessuno zombie resta incastrato', (_, map) => {
@@ -27,7 +30,7 @@ export const reachabilitySuite = (shard: number): void =>
         const world = createWorld({ map: { ...map, playerStart: hideout }, character: { ...characters[0]!, weapon: { ...characters[0]!.weapon, range: 0 } }, rules: quietRules(), seed: 1 });
         const z = spawnZombie(world, { ...definition, speed: 150 }, x!, y!)!;
         const hp = world.player.hp;
-        for (let i = 0; i < 60 * 30 && world.player.hp === hp; i++) stepWorld(world, DT);
+        for (let i = 0; i < 60 * 30 && world.player.hp === hp; i++) stepWorld(world, DT, onFoot);
         expect(world.player.hp, `da ${x},${y} a ${hideout.x},${hideout.y}, fermo in ${z.x.toFixed()},${z.y.toFixed()}`).toBeLessThan(hp);
       }
     }

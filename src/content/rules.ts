@@ -1,7 +1,7 @@
 import type { GameRules } from '../domain/survival/model/definitions';
 import { perks } from './perks';
 import { powerUps } from './power-ups';
-import { boss, brute, runner, walker } from './zombies';
+import { bosses, brute, mini, runner, walker } from './zombies';
 
 /** Tutto il bilanciamento della partita in un solo posto. */
 export const rules: GameRules = {
@@ -17,8 +17,9 @@ export const rules: GameRules = {
       { zombie: walker, weight: 10, fromWave: 1 },
       { zombie: runner, weight: 4, fromWave: 1 },
       { zombie: brute, weight: 2, fromWave: 2 },
+      { zombie: mini, weight: 1, fromWave: 2, pack: 3 },
     ],
-    boss: { zombie: boss, everyWaves: 5 },
+    bosses: { lineup: bosses, everyWaves: 3, count: (appearance) => Math.min(3, appearance) },
   },
   chests: { firstDelay: 20, interval: 18, chance: 0.4, maxOnMap: 2 },
   powerUps,
