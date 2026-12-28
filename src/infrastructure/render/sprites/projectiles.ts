@@ -170,3 +170,30 @@ export const heroine: Sprite = {
     line(ctx, 1.5, INK, 10, -3, 14, -3);
   },
 };
+
+/** Amo da pesca con un cuore come esca. */
+export const hook: Sprite = {
+  halfSize: 24,
+  frames: 1,
+  motion: 'flying',
+  paint(ctx) {
+    line(ctx, 1.5, INK, -22, 0, -10, 0);
+    for (const [width, color] of [[7, INK], [3, '#dfe3ec']] as const) {
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(8, 0);
+      ctx.bezierCurveTo(22, 0, 22, 15, 8, 14);
+      ctx.lineTo(4, 9);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-5, 7);
+    ctx.bezierCurveTo(-19, -3, -12, -14, -5, -7);
+    ctx.bezierCurveTo(2, -14, 9, -3, -5, 7);
+    ink(ctx, '#ff5d8f', 2.5);
+  },
+};

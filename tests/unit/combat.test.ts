@@ -78,6 +78,14 @@ describe('effetti al contatto', () => {
     shoot(w, { ...dart, onHit: [splash(60, 0.5)] });
     expect([hit.hp, near.hp, far.hp]).toEqual([20, 25, 30]);
   });
+  it('spinta negativa: tira verso chi ha sparato', () => {
+    const w = world();
+    const z = spawnZombie(w, dummy({ speed: 0 }), 1200, 1000)!;
+    knockback(-160)(w, z, spawnProjectile(w, dart, 1000, 1000, 0)!);
+    for (let i = 0; i < 60; i++) zombieMovement.update(w, DT);
+    expect(z.x).toBeLessThan(1185);
+    expect(z.x).toBeGreaterThan(1150);
+  });
   it('inseguimento: dopo il colpo vira sullo zombie successivo, mai due volte sullo stesso', () => {
     const w = world();
     const targets = [[1100, 1000], [1100, 1120], [1220, 1120]].map(([x, y]) => spawnZombie(w, dummy(), x!, y!)!);

@@ -14,6 +14,10 @@ export const abilityVisuals: Readonly<Record<string, AbilityVisual>> = {
     fx.ring(x, y, 90, '#7db7ff');
     fx.ring(x, y, 170, '#ffffff');
   },
+  pescatore(fx, x, y) {
+    fx.ring(x, y, 340, '#ff5d8f');
+    for (let i = 0; i < 36; i++) fx.particle(x, y, (i / 36) * Math.PI * 2, 500 + Math.random() * 500, 5 + Math.random() * 5, i % 2 ? '#ff5d8f' : '#ffc2d6', 0.6);
+  },
   naso(fx, x, y, angle) {
     for (let i = 0; i < 60; i++) {
       const a = angle + (Math.random() - 0.5) * 1.9;

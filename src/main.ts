@@ -47,8 +47,9 @@ addEventListener('keydown', (e) => {
     else app.resume();
   } else if (playing && e.code === 'KeyC') {
     app.openCharacterChooser();
-  } else if (playing && /^Digit[1-9]$/.test(e.code)) {
-    const character = content.characters[Number(e.code.slice(5)) - 1];
+  } else if (playing && /^Digit[0-9]$/.test(e.code)) {
+    // Come sulla tastiera: 1, 2, ... 9 e poi 0 per il decimo.
+    const character = content.characters[(Number(e.code.slice(5)) + 9) % 10];
     if (character) app.selectCharacter(character.id);
   } else if (playing && (e.code === 'Space' || e.code.startsWith('Arrow'))) {
     e.preventDefault();

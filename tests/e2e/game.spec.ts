@@ -59,6 +59,15 @@ test('tutti i personaggi si scelgono in partita e hanno il loro ritratto', async
   }
 });
 
+test('i tasti numerici cambiano personaggio al volo, lo zero è il decimo', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Serve una tastiera.');
+  await start(page);
+  await page.keyboard.press('2');
+  await expect(page.locator('#hud')).toHaveAttribute('data-character', 'naso');
+  await page.keyboard.press('0');
+  await expect(page.locator('#hud')).toHaveAttribute('data-character', 'pescatore');
+});
+
 test('pausa, ripresa e ritorno al menu', async ({ page }) => {
   await start(page);
   await page.getByRole('button', { name: 'Pausa' }).click();

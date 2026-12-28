@@ -21,7 +21,7 @@ npm run check                            # tutti i controlli e i test
 | Sparare | automatico, oppure mouse premuto | automatico, oppure trascina a destra |
 | Abilità | spazio | pulsante tondo |
 | Comprare ai distributori | E, oppure clic sul pulsante | pulsante che appare quando sei vicino |
-| Cambiare personaggio | C, oppure da 1 a 9 | ritratto in alto a sinistra |
+| Cambiare personaggio | C, oppure da 1 a 9 e 0 | ritratto in alto a sinistra |
 | Pausa | Esc o P | pulsante in alto a destra |
 
 ## Com'è fatto

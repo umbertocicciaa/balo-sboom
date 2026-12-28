@@ -12,7 +12,8 @@ import { bridge, cityBus, georgianHouse, lawn, postBox, pub, river, spire } from
 import { amphora, brokenColumn, column, greekTheatre, mosaic, oliveTree, ruinWall } from './obstacles/locri';
 import { beachTowel, beachUmbrella, boat, lido, palm, promenade, seasideHouse } from './obstacles/siderno';
 import { pattinatrice } from './pattinatrice';
-import { barbell, cash, closedVenue, culetto, heroine, kiwi, lawBook } from './projectiles';
+import { barbell, cash, closedVenue, culetto, heroine, hook, kiwi, lawBook } from './projectiles';
+import { pescatore } from './pescatore';
 import { snitch } from './snitch';
 import type { ObstacleSprite, Sprite } from './sprite';
 import { topo } from './topo';
@@ -29,6 +30,7 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   snitch,
   maestra,
   g,
+  pescatore,
   pencil,
   booger,
   'law-book': lawBook,
@@ -37,6 +39,7 @@ export const sprites: Readonly<Record<string, Sprite>> = {
   culetto,
   cash,
   heroine,
+  hook,
   'closed-venue': closedVenue,
   chest,
   'machine-bergamotto': machine('#8fcf3a', '🍋'),
