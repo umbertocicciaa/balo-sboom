@@ -5,7 +5,10 @@ import { expectAccessible, expectFits, openMode, samplePixels, test } from './fi
 const MODE = 'Sfida a turni';
 const option = (page: Page, slot: string, id: string) => page.locator(`#setup [data-slot=${slot}] [data-id=${id}]`);
 const message = (page: Page) => page.locator('#turns-message');
-const myTurn = (page: Page): Promise<void> => expect(message(page)).toContainText(/cosa fai|Chi mandi/, { timeout: 25_000 });
+/** Quel che accade in campo segue i fotogrammi: su una macchina lenta la sfida va al rallentatore. */
+const PLAYED = { timeout: 60_000 };
+test.describe.configure({ timeout: 120_000 });
+const myTurn = (page: Page): Promise<void> => expect(message(page)).toContainText(/cosa fai|Chi mandi/, PLAYED);
 
 const start = async (page: Page): Promise<void> => {
   await openMode(page, MODE);
@@ -30,7 +33,7 @@ test('scegliere chi è già in squadra fa a scambio, e la squadra resta salvata'
     await expect(option(page, slot, id)).toHaveAttribute('aria-pressed', 'true');
   }
   await page.getByRole('button', { name: 'Gioca' }).click();
-  await expect(page.locator('#turns-mine')).toContainText('Il Naso');
+  await expect(page.locator('#turns-mine')).toContainText('Il Naso', PLAYED);
   await expect(page.locator('#turns-hud')).toBeVisible();
   for (const other of ['#hud', '#fight-hud']) await expect(page.locator(other)).toBeHidden();
 });
@@ -54,7 +57,6 @@ test('il pannello sta nello schermo, non copre il rivale ed è accessibile', asy
 });
 
 test('una mossa consuma un uso, poi tocca di nuovo a chi gioca; e si può cambiare compagno', async ({ page, isMobile }) => {
-  test.setTimeout(60_000);
   // Sempre la stessa sfida: con la sorte contraria si può restare imbambolati e perdere il turno.
   await page.addInitScript(() => (Math.random = () => 0.4));
   await page.reload();
@@ -65,12 +67,12 @@ test('una mossa consuma un uso, poi tocca di nuovo a chi gioca; e si può cambia
   if (isMobile) await first.tap();
   else await page.keyboard.press('Digit1');
   await expect(first).toBeDisabled();
-  await expect(first).toContainText('14/15');
+  await expect(first).toContainText('14/15', PLAYED);
   await myTurn(page);
   const mate = page.locator('#turns-team [data-enter="1"]');
   if (isMobile) await mate.tap();
   else await page.keyboard.press('KeyW');
-  await expect(page.locator('#turns-mine')).toContainText('Il Naso');
+  await expect(page.locator('#turns-mine')).toContainText('Il Naso', PLAYED);
   await expect(mate).toHaveClass(/active/);
 });
 
@@ -88,7 +90,6 @@ test('pausa, ripresa e ritorno alla home', async ({ page }) => {
 
 test('una sfida intera, con tutte le mosse disegnate, fino al risultato', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Regole identiche ovunque: basta un motore per la partita accelerata.');
-  test.setTimeout(90_000);
   // Si disegnano migliaia di fotogrammi: su un campo piccolo, e tenendolo premuto, si finisce prima.
   await page.setViewportSize({ width: 360, height: 240 });
   await page.clock.install();
