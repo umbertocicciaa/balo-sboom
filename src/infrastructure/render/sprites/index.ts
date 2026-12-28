@@ -6,10 +6,12 @@ import { maestra } from './maestra';
 import { modella } from './modella';
 import { machine } from './machines';
 import { naso } from './naso';
+import { beach, castle, cavePark, figTree, fishCrate, oldHouse, porticoChurch, seaRock, seaWest, watchtower } from './obstacles/amantea';
 import { blueGrotto, cafeTable, clockTower, faraglione, flowerWall, lemonTree, whiteHouse } from './obstacles/capri';
 import { bench, sea, tree } from './obstacles/common';
 import { bridge, cityBus, georgianHouse, lawn, postBox, pub, river, spire } from './obstacles/dublino';
 import { amphora, brokenColumn, column, greekTheatre, mosaic, oliveTree, ruinWall } from './obstacles/locri';
+import { fountain, ironOre, mineCart, mineEntrance, pine, rails, rockSanctuary, stoneHouse, stream } from './obstacles/pazzano';
 import { beachTowel, beachUmbrella, boat, lido, palm, promenade, seasideHouse } from './obstacles/siderno';
 import { pattinatrice } from './pattinatrice';
 import { barbell, cash, closedVenue, culetto, heroine, hook, kiwi, lawBook } from './projectiles';
@@ -88,4 +90,23 @@ export const obstacleSprites: Readonly<Record<string, ObstacleSprite>> = {
   'post-box': postBox,
   'city-bus': cityBus,
   lawn,
+  'sea-west': seaWest,
+  'sea-rock': seaRock,
+  beach,
+  castle,
+  watchtower,
+  'portico-church': porticoChurch,
+  'cave-park': cavePark,
+  'old-house': oldHouse,
+  'fig-tree': figTree,
+  'fish-crate': fishCrate,
+  'mine-entrance': mineEntrance,
+  rails,
+  'mine-cart': mineCart,
+  'rock-sanctuary': rockSanctuary,
+  fountain,
+  'stone-house': stoneHouse,
+  'iron-ore': ironOre,
+  pine,
+  stream,
 };

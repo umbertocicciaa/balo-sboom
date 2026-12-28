@@ -8,7 +8,11 @@ import { combinations, play } from './simulate';
 
 const { characters, rules } = content;
 
-describe.each(combinations)('$name', ({ map, character }) => {
+/** Divise in più file, che Vitest esegue in parallelo. */
+const SHARDS = 3;
+
+export const robustnessSuite = (shard: number): void =>
+  describe.each(combinations.filter((_, i) => i % SHARDS === shard))('$name', ({ map, character }) => {
   it('con comandi casuali lo stato resta sempre valido', () => {
     const world = createWorld({ map, character, rules, seed: 9 });
     const rng = new Rng(99);

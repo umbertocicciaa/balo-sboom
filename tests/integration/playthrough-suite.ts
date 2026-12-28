@@ -10,7 +10,7 @@ const { rules } = content;
 const TARGET_WAVE = 5;
 
 /** Le partite lunghe sono divise in più file, che Vitest esegue in parallelo. */
-const SHARDS = 4;
+const SHARDS = 6;
 
 export const playthroughSuite = (shard: number): void =>
   describe.each(combinations.filter((_, i) => i % SHARDS === shard))('$name', ({ map, character }) => {

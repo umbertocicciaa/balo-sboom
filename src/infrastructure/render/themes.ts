@@ -66,6 +66,38 @@ export const themes: Readonly<Record<string, Theme>> = {
       }
     },
   },
+  /** Selciato chiaro di un borgo di collina. */
+  'old-town': {
+    ground: '#e0cdb0',
+    outside: '#8f8a5a',
+    paint(ctx) {
+      for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 5; col++) {
+          if ((row * 2 + col * 3) % 5 === 0) continue;
+          ctx.beginPath();
+          ctx.roundRect(col * 64 + (row % 2) * 20 + 3, row * 40 + 3, 52, 33, 8);
+          ctx.fillStyle = (row + col) % 3 ? '#e8d8be' : '#d6c1a1';
+          ctx.fill();
+        }
+      }
+    },
+  },
+  /** Pascolo di montagna con sassi affioranti. */
+  mountain: {
+    ground: '#a9bf7f',
+    outside: '#5f6f55',
+    paint(ctx) {
+      blotches(ctx, '#9ab16f', '#b7ca90');
+      tufts(ctx, '#7f9a56', 2);
+      for (const [x, y] of [[130, 80], [250, 210], [30, 180]] as const) {
+        ellipse(ctx, x, y, 8, 5.5);
+        ctx.fillStyle = '#a59c93';
+        ctx.fill();
+        ellipse(ctx, x + 10, y + 5, 4.5, 3);
+        ctx.fill();
+      }
+    },
+  },
   cobblestone: {
     ground: '#b9bcc4',
     outside: '#5d6b62',

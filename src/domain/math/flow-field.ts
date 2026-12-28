@@ -1,5 +1,5 @@
 import type { MapDefinition } from '../model/definitions';
-import { hasClearPath, touchesObstacle } from './collision';
+import { hasClearPath, isFree } from './collision';
 import type { Vec2 } from './vec2';
 import { clamp, normalize } from './vec2';
 
@@ -21,7 +21,7 @@ export class FlowField {
   private readonly rows: number;
   private readonly distance: Int16Array;
   private readonly queue: Int32Array;
-  /** 1 = troppo vicina a un ostacolo per passarci. */
+  /** 1 = troppo vicina a un ostacolo o al bordo: uno zombie grosso non ne raggiungerebbe il centro. */
   private readonly blocked: Uint8Array;
   private targetCell = -1;
 
@@ -39,7 +39,7 @@ export class FlowField {
     for (let i = 0; i < n; i++) {
       const x = this.centerX(i % this.cols);
       const y = this.centerY(Math.floor(i / this.cols));
-      this.blocked[i] = touchesObstacle(map, x, y, clearance) ? 1 : 0;
+      this.blocked[i] = isFree(map, x, y, clearance) ? 0 : 1;
     }
   }
 

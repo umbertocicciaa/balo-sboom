@@ -1,0 +1,52 @@
+import type { MapDefinition } from '../../domain/model/definitions';
+
+/** Pazzano: il paese delle miniere di ferro, sotto al Monte Stella e al suo santuario nella roccia. */
+export const pazzano: MapDefinition = {
+  id: 'pazzano',
+  name: 'Pazzano',
+  description: 'Miniere di ferro e Monte Stella.',
+  theme: 'mountain',
+  width: 1900,
+  height: 1500,
+  playerStart: { x: 950, y: 700 },
+  decorations: [
+    { shape: 'rect', x: 380, y: 360, width: 70, height: 480, sprite: 'rails' },
+    { shape: 'rect', x: 1500, y: 360, width: 70, height: 480, sprite: 'rails' },
+    { shape: 'rect', x: 645, y: 1080, width: 170, height: 150, sprite: 'bridge' },
+    { shape: 'rect', x: 1355, y: 1080, width: 170, height: 150, sprite: 'bridge' },
+  ],
+  obstacles: [
+    { shape: 'rect', x: 280, y: 1080, width: 560, height: 110, sprite: 'stream', low: true },
+    { shape: 'rect', x: 1000, y: 1080, width: 540, height: 110, sprite: 'stream', low: true },
+    { shape: 'rect', x: 1670, y: 1080, width: 460, height: 110, sprite: 'stream', low: true },
+    { shape: 'rect', x: 380, y: 60, width: 300, height: 120, sprite: 'mine-entrance' },
+    { shape: 'rect', x: 1500, y: 60, width: 300, height: 120, sprite: 'mine-entrance' },
+    { shape: 'rect', x: 950, y: 70, width: 340, height: 140, sprite: 'rock-sanctuary' },
+    { shape: 'circle', x: 950, y: 400, radius: 40, sprite: 'fountain' },
+    { shape: 'rect', x: 380, y: 480, width: 84, height: 54, sprite: 'mine-cart' },
+    { shape: 'rect', x: 1500, y: 320, width: 84, height: 54, sprite: 'mine-cart' },
+    { shape: 'rect', x: 640, y: 600, width: 220, height: 90, sprite: 'stone-house' },
+    { shape: 'rect', x: 1270, y: 620, width: 220, height: 90, sprite: 'stone-house' },
+    { shape: 'rect', x: 250, y: 820, width: 220, height: 90, sprite: 'stone-house' },
+    { shape: 'rect', x: 1650, y: 800, width: 220, height: 90, sprite: 'stone-house' },
+    { shape: 'circle', x: 640, y: 270, radius: 30, sprite: 'iron-ore' },
+    { shape: 'circle', x: 1240, y: 280, radius: 30, sprite: 'iron-ore' },
+    { shape: 'circle', x: 160, y: 430, radius: 30, sprite: 'iron-ore' },
+    { shape: 'circle', x: 1750, y: 470, radius: 30, sprite: 'iron-ore' },
+    { shape: 'circle', x: 840, y: 890, radius: 30, sprite: 'iron-ore' },
+    { shape: 'circle', x: 1120, y: 900, radius: 22, sprite: 'pine' },
+    { shape: 'circle', x: 200, y: 1270, radius: 22, sprite: 'pine' },
+    { shape: 'circle', x: 470, y: 1330, radius: 22, sprite: 'pine' },
+    { shape: 'circle', x: 820, y: 1270, radius: 22, sprite: 'pine' },
+    { shape: 'circle', x: 1130, y: 1350, radius: 22, sprite: 'pine' },
+    { shape: 'circle', x: 1500, y: 1270, radius: 22, sprite: 'pine' },
+    { shape: 'circle', x: 1730, y: 1360, radius: 22, sprite: 'pine' },
+  ],
+  chestSpots: [
+    { x: 130, y: 180 }, { x: 760, y: 420 }, { x: 1190, y: 130 }, { x: 1770, y: 180 }, { x: 120, y: 650 },
+    { x: 1790, y: 640 }, { x: 110, y: 1410 }, { x: 980, y: 1230 }, { x: 1800, y: 1210 },
+  ],
+  perkSpots: [
+    { x: 950, y: 560 }, { x: 510, y: 220 }, { x: 1370, y: 440 }, { x: 430, y: 930 }, { x: 1490, y: 940 }, { x: 650, y: 1390 },
+  ],
+};

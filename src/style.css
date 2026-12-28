@@ -93,8 +93,9 @@ h2 { font-size: 22px; font-weight: 400; }
 
 /* Griglia dei personaggi: ritratto, nome e munizioni. */
 .roster { container-type: inline-size; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
-.places { grid-template-columns: 1fr 1fr; gap: 8px; }
-.places .tile strong { font-size: 18px; }
+.places { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.places canvas { max-width: 100%; height: auto !important; }
+.places .tile strong { font-size: 17px; }
 .tile { flex-direction: column; gap: 2px; min-height: 0; padding: 4px 2px 8px; text-align: center; }
 .tile .card-text { width: 100%; }
 .tile strong { font-size: clamp(11px, 2.6cqi, 16px); line-height: 1.1; }

@@ -9,7 +9,11 @@ import { DT, quietRules } from '../helpers';
 const { characters, maps } = content;
 
 // Uno zombie bloccato dietro un muro impedirebbe per sempre la fine dell'ondata.
-describe.each(maps.map((m) => [m.id, m] as const))('sulla mappa %s nessuno zombie resta incastrato', (_, map) => {
+/** Un file per gruppo di mappe, che Vitest esegue in parallelo. */
+const SHARDS = 3;
+
+export const reachabilitySuite = (shard: number): void =>
+  describe.each(maps.filter((_, i) => i % SHARDS === shard).map((m) => [m.id, m] as const))('sulla mappa %s nessuno zombie resta incastrato', (_, map) => {
   it.each(zombies.map((z) => [z.id, z] as const))('%s raggiunge il giocatore da ogni lato', (_id, definition) => {
     const margin = definition.radius + 4;
     const starts = [0.02, 0.25, 0.5, 0.75, 0.98].flatMap((t) => [
